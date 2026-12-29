@@ -130,6 +130,13 @@
     #qrInstallModal .modal-box { border-radius: 14px !important; max-height: 94vh; }
     #qrInstallModal h2 { padding: 0 34px; font-size: 18px; }
     #floatAsk.mid { top: 50%; bottom: auto; transform: translate(-50%, -50%); z-index: 400; max-height: 92vh; overflow-y: auto; }
+    .tag-rp, .tag-mv { font-weight: 800; white-space: nowrap; }
+    .tag-rp { color: #dc2626; } .tag-mv { color: #a16207; }        /* ซ้ำชั้น = แดง, ย้ายห้อง = เหลืองเข้ม */
+    @media print { .tag-rp, .tag-mv { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+    .pp-row { display: flex; align-items: center; gap: 8px; padding: 7px 2px; border-bottom: 1px solid var(--border); font-size: 15px; white-space: nowrap; }
+    .pp-row b { min-width: 44px; } .pp-row span:last-child { margin-left: auto; }
+    .rp-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border); margin: 0; cursor: pointer; }
+    .rp-row input { width: 20px !important; height: 20px; flex: 0 0 auto; margin: 0; } .rp-row > div { min-width: 0; flex: 1; }
     .news-li { max-height: 38vh; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
     .news-li li { padding: 7px 0; border-bottom: 1px solid var(--border); }
     .news-mute { display: flex !important; align-items: center; gap: 8px; margin: 10px 0 0 !important; font-size: 14px; cursor: pointer; }
@@ -176,9 +183,9 @@
     .ex-chip button { border: 0; background: none; font-size: 15px; cursor: pointer; padding: 4px 8px; color: #166534; }
     #printRoot { display: none; }
     /* popup ใส่เลขบัตร: อยู่ด้านบนจอเสมอ แป้นพิมพ์โทรศัพท์จึงไม่บัง */
-    #digitModal { align-items: flex-start !important; padding: calc(56px + env(safe-area-inset-top)) 12px 12px !important; z-index: 210; }
-    #digitModal .modal-box { border-radius: 14px !important; padding: 18px 14px; }
-    @media (max-height: 480px) { #digitModal { padding-top: 8px !important; } }
+    #digitModal, #repeatModal{ align-items: flex-start !important; padding: calc(56px + env(safe-area-inset-top)) 12px 12px !important; z-index: 210; }
+    #digitModal .modal-box, #repeatModal .modal-box{ border-radius: 14px !important; padding: 18px 14px; }
+    @media (max-height: 480px) { #digitModal, #repeatModal{ padding-top: 8px !important; } }
     .pick-row { display: flex; gap: 6px; margin-top: 6px; align-items: stretch; }
     .pick-list .pick-row button { margin-top: 0; }
     .pick-list .pick-row button:first-child { flex: 1 1 0; min-width: 0; }
@@ -475,7 +482,7 @@
 <meta name="apple-mobile-web-app-title" content="DATA-STC.SCHOOL">
 <meta name="application-name" content="DATA-STC.SCHOOL">
 <script>
-var APP_VERSION='1.8.0', APP_VERSION_DATE='29/12/2569';
+var APP_VERSION='1.9.0', APP_VERSION_DATE='29/12/2569';
 document.addEventListener('DOMContentLoaded',function(){
   var t='เวอร์ชัน '+APP_VERSION+' ('+APP_VERSION_DATE+')';
   document.querySelectorAll('.app-version').forEach(function(e){e.textContent=t;});
@@ -907,6 +914,17 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   </div>
 
   <!-- ============ POPUP: ใส่เลขบัตรประชาชนทีละช่อง (ยืนยันเข้าระบบ 4 ตัว / ดู password 8 ตัว) ============ -->
+  <div class="modal-overlay" id="repeatModal">
+    <div class="modal-box" style="max-width:420px;">
+      <button class="modal-close" id="btnCloseRepeat" type="button" title="ปิด">✕</button>
+      <h2 style="margin-top:0;">พบนักเรียนซ้ำชั้น</h2>
+      <label>เลขประจำตัวนักเรียน</label>
+      <input id="trpCode" inputmode="numeric" autocomplete="off">
+      <button class="btn full" type="button" id="btnTrpFind" style="margin-top:10px;">ค้นหา</button>
+      <div id="trpResult" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
   <div class="modal-overlay" id="digitModal">
     <div class="modal-box" style="max-width:420px;text-align:center;">
       <button class="modal-close" id="btnCloseDigit" type="button" title="ปิด">✕</button>
@@ -1042,6 +1060,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
             <button class="btn small" type="button" id="btnMcExport">🖨 พิมพ์ / PDF</button>
             <button class="btn small secondary" type="button" id="btnMcZip">🖼 ดาวน์โหลดรูป</button>
           </div>
+          <button class="btn small secondary full" type="button" id="btnMcRepeat" style="margin-top:8px;">🔁 พบนักเรียนซ้ำชั้น</button>
           <div id="mcMsg"></div>
           <div id="mcList" class="fit-box" style="margin-top:8px;"></div>
         </div>
@@ -1080,6 +1099,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
           <button data-sub="confirm">ยืนยันรหัสจริง</button>
           <button data-sub="move">ย้ายห้อง</button>
           <button data-sub="promote" id="navSubPromote">เลื่อนชั้น</button>
+          <button data-sub="repeat" id="navSubRepeat">ซ้ำชั้น</button>
         </div>
 
         <!-- sub: ค้นหา/แก้ไขข้อมูล -->
@@ -1141,9 +1161,36 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         </div>
 
         <!-- sub: เลื่อนชั้น -->
+        <div class="subpanel" id="sub-repeat">
+          <div class="card">
+            <h2>นักเรียนซ้ำชั้น / ข้อมูลสำรอง</h2>
+            <div class="hint">ค้นหาแล้วติ๊กเลือก จากนั้นระบุชั้น/ห้องที่จะให้มาอยู่ ข้อมูลและรูปจะตามมาด้วย</div>
+            <input id="rpQuery" placeholder="ชื่อ / เลขประจำตัวนักเรียน" aria-label="ค้นหา" style="margin-top:8px;">
+            <div class="row-one"><div><label>ชั้นปัจจุบัน</label><select id="rpFromGrade"></select></div><div><label>ห้อง</label><select id="rpFromRoom"></select></div></div>
+            <label class="news-mute"><input type="checkbox" id="rpArchived"> ดูเฉพาะข้อมูลสำรอง (จบ ม.3 / ม.6)</label>
+            <button class="btn full" type="button" id="btnRpSearch" style="margin-top:10px;">ค้นหา</button>
+            <div id="rpMsg" style="margin-top:8px;"></div>
+            <div id="rpResults"></div>
+          </div>
+          <div class="card" id="rpTarget" style="display:none;">
+            <h2>ย้ายมาอยู่ที่</h2>
+            <label>เป็นกรณี</label><select id="rpType"><option value="repeat">ซ้ำชั้น</option><option value="continue">เรียนต่อ (เช่น ม.3 ขึ้น ม.4)</option></select>
+            <div class="row-one"><div><label>ชั้น</label><select id="rpToGrade"></select></div><div><label>ห้อง</label><select id="rpToRoom"></select></div></div>
+            <button class="btn full" type="button" id="btnRpMove" style="margin-top:12px;">ย้ายคนที่เลือก</button>
+          </div>
+        </div>
+
         <div class="subpanel" id="sub-promote">
           <div class="card">
-            <h2>เลื่อนชั้นนักเรียนทั้งห้อง</h2>
+            <h2>เลื่อนชั้นขึ้นปีการศึกษาใหม่</h2>
+            <label>เลื่อน</label><select id="ppScope"></select>
+            <div id="ppPlan" style="margin-top:8px;"></div>
+            <div class="hint" style="margin-top:8px;">ทุกคนอยู่ห้องเลขเดิม ม.3 และ ม.6 เก็บเข้าข้อมูลสำรอง เรียกกลับได้ที่แท็บ "ซ้ำชั้น"</div>
+            <div id="ppMsg" style="margin-top:8px;"></div>
+            <button class="btn full" type="button" id="btnPromoteGrades" style="margin-top:8px;">เลื่อนชั้น</button>
+          </div>
+          <div class="card">
+            <h2>เลื่อนเฉพาะบางห้อง / บางคน</h2>
             <div class="hint">เลือกห้องเดิมที่ต้องการเลื่อนชั้น ระบบจะดึงรายชื่อทั้งห้องมาให้ เลือกคนที่จะเลื่อน (เลือกได้หลายคน หรือเลือกทั้งหมด) แล้วระบุชั้น/ห้องใหม่ — รูปจะตามไปด้วยตอนเผยแพร่รอบถัดไป และโฟลเดอร์เก่าที่ว่างจะถูกลบให้อัตโนมัติ</div>
             <br>
             <div class="grid">
@@ -1868,10 +1915,12 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       return s.realId ? '<span class="badge real">' + escapeHtml(s.realId) + '</span>' : '<span class="badge temp">' + escapeHtml(s.tempId) + '</span>';
     }
     /** แสดงรหัสจริง + รหัสชั่วคราว คู่กันเสมอ (รหัสชั่วคราวมีตลอด ส่วนรหัสจริงโชว์เพิ่มถ้ามีแล้ว) */
+    /** ป้ายพิเศษในข้อมูลที่ส่งบริษัท */
+    function tagHtml_(s) { return s.moveTag === 'repeat' ? ' <span class="tag-rp">ซ้ำชั้น</span>' : s.moveTag === 'move' ? ' <span class="tag-mv">ย้ายห้อง</span>' : ''; }
     function bothCodesFor(s) {
       let html = '<span class="badge temp">ชั่วคราว: ' + escapeHtml(s.tempId) + '</span>';
       if (s.realId) html += ' <span class="badge real">จริง: ' + escapeHtml(s.realId) + '</span>';
-      return html;
+      return html + tagHtml_(s);
     }
     /** รหัสนักเรียน(ชั่วคราว) + รหัสจริง + ชื่อ + นามสกุล อยู่แถวเดียวกันเสมอ ไม่ตัดบรรทัด */
     function fullNameOf_(customFields) {
@@ -2608,7 +2657,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       document.getElementById('adminUsersCard').style.display = (ROLE === 'admin') ? 'block' : 'none';
       document.getElementById('adminDeleteZone').style.display = (ROLE === 'admin') ? 'block' : 'none';
       document.getElementById('adminDeleteZoneDivider').style.display = (ROLE === 'admin') ? 'block' : 'none';
-      document.getElementById('navSubPromote').style.display = (ROLE === 'admin') ? '' : 'none';
+      document.getElementById('navSubPromote').style.display = document.getElementById('navSubRepeat').style.display = (ROLE === 'admin') ? '' : 'none';
       document.getElementById('adminBellRow').style.display = (ROLE === 'admin') ? 'inline-flex' : 'none';
       if (ROLE === 'admin') loadBellCounts();
 
@@ -2706,7 +2755,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       if (sub === 'confirm') loadConfirmList();
       if (sub === 'searchEdit') document.getElementById('btnSearch').click();
       if (sub === 'move') document.getElementById('btnMoveSearch').click();
-      if (sub === 'promote') initPromoteTab();
+      if (sub === 'promote') { initPromoteTab(); loadPromotePlan_(); }
+      if (sub === 'repeat') initRepeatTab_();
     }
 
     // ===================================================================
@@ -3336,7 +3386,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       const t = Array.prototype.filter.call(document.querySelectorAll('[data-tab="myClass"]'), function (b) { return b.getClientRects().length; })[0]; if (!t) return;
       const r = t.getBoundingClientRect(), up = r.top > innerHeight / 2, mid = r.left + r.width / 2;
       const left = Math.max(8, Math.min(mid - d.offsetWidth / 2, innerWidth - d.offsetWidth - 8));
-      d.style.left = left + 'px'; d.style.top = (up ? r.top - d.offsetHeight - 12 : r.bottom + 12) + 'px';
+      d.style.left = left + 'px'; d.style.top = Math.max(8, Math.min(up ? r.top - d.offsetHeight - 12 : r.bottom + 12, innerHeight - d.offsetHeight - 8)) + 'px';   // เลื่อนหน้าแล้วก็ยังอยู่ในจอ
       const a = d.querySelector('i'); a.style.left = Math.max(10, Math.min(mid - left - 6, d.offsetWidth - 24)) + 'px'; a.style[up ? 'bottom' : 'top'] = '-5px'; a.style[up ? 'top' : 'bottom'] = 'auto';
     }
     window.addEventListener('resize', function () { setTimeout(placeBubble_, 50); });
@@ -3429,7 +3479,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         return '<tr data-id="' + s.id + '">' +
           '<td class="mc-ck"><label><input type="checkbox" aria-label="เลือก ' + escapeHtml(fullNameOf_(s.customFields) || s.activeCode) + '"' + (MCSEL[s.id] ? ' checked' : '') + ' onchange="mcTick_(' + q + ', this.checked)"></label></td>' +
           '<td style="width:38px;cursor:pointer;" onclick="openMyClassStudent(' + q + ')">' + (s.photoUrl ? '<img class="thumb" src="' + s.photoUrl + '">' : '-') + '</td>' +
-          '<td style="cursor:pointer;" class="mc-name" onclick="openMyClassStudent(' + q + ')"><div class="one-line">' + codesCompact(s) + '</div><div class="one-line" style="color:var(--muted);">' + (s.joined ? '<span class="new-tag" title="' + (s.joined.type === 'move' ? 'ย้ายมาจาก ' + escapeHtml(s.joined.from) : 'เข้าใหม่') + '">NEW!</span>' : '') + statusBadge(s) + (s.confirmedAt ? ' <span class="badge status-published">✓ ยืนยันแล้ว</span>' : '') + '</div></td></tr>';
+          '<td style="cursor:pointer;" class="mc-name" onclick="openMyClassStudent(' + q + ')"><div class="one-line">' + codesCompact(s) + '</div><div class="one-line" style="color:var(--muted);">' + (s.joined ? '<span class="new-tag" title="' + (s.joined.type === 'move' ? 'ย้ายมาจาก ' + escapeHtml(s.joined.from) : s.joined.type === 'repeat' ? 'ซ้ำชั้น' : 'เข้าใหม่') + '">NEW!</span>' : '') + statusBadge(s) + (s.confirmedAt ? ' <span class="badge status-published">✓ ยืนยันแล้ว</span>' : '') + '</div></td></tr>';
       }).join('') + '</table>';
       fitBoxes_(); watchNewRows_();
     }
@@ -4271,6 +4321,83 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     // ===================================================================
     // TAB: จัดการข้อมูล > เลื่อนชั้น (admin เท่านั้น)
     // ===================================================================
+    // ---- เลื่อนชั้นทั้งโรงเรียน / ทั้งระดับ ----
+    let ppPlan = null;
+    function loadPromotePlan_() {
+      ppPlan = null; el_('btnPromoteGrades').disabled = true; el_('ppPlan').innerHTML = '<div class="loading">กำลังโหลด...</div>';
+      callApi('previewPromotion', [TOKEN]).then(function (r) {
+        ppPlan = r; const sel = el_('ppScope'), old = sel.value;
+        sel.innerHTML = '<option value="">ทั้งโรงเรียน</option>' + r.list.map(function (x) { return '<option value="' + escapeHtml(x.from) + '">เฉพาะ ' + escapeHtml(x.from) + '</option>'; }).join('');
+        sel.value = r.list.some(function (x) { return x.from === old; }) ? old : ''; drawPromotePlan_();
+      }).catch(function (e) { if (!handleAuthError(e)) el_('ppPlan').innerHTML = '<div class="msg error">' + escapeHtml(e.message) + '</div>'; });
+    }
+    function promoteRows_() { const g = el_('ppScope').value; return ppPlan ? ppPlan.list.filter(function (x) { return !g || x.from === g; }) : []; }
+    function drawPromotePlan_() {
+      const rows = promoteRows_(); el_('btnPromoteGrades').disabled = !rows.length;
+      el_('ppPlan').innerHTML = rows.length ? rows.map(function (x) { return '<div class="pp-row"><b>' + escapeHtml(x.from) + '</b><span>➜</span><b>' + (x.to ? escapeHtml(x.to) : '📦 ข้อมูลสำรอง') + '</b><span>' + x.count + ' คน' + (x.last ? ' <span class="tag-rp">เลื่อนแล้ว</span>' : '') + '</span></div>'; }).join('') : '<div class="empty">ยังไม่มีนักเรียน</div>';
+    }
+    el_('ppScope').addEventListener('change', drawPromotePlan_);
+    el_('btnPromoteGrades').addEventListener('click', function () {
+      const g = el_('ppScope').value, rows = promoteRows_(), recent = rows.filter(function (x) { return x.last; });
+      const up = g && rows[0].to && ppPlan.list.filter(function (x) { return x.from === rows[0].to; })[0];
+      if (!confirm('ยืนยันเลื่อนชั้น ' + (g ? 'เฉพาะ ' + g : 'ทั้งโรงเรียน') + '\n\n' + rows.map(function (x) { return x.from + ' → ' + (x.to || 'ข้อมูลสำรอง') + '  ' + x.count + ' คน'; }).join('\n') + (up ? '\n\n⚠️ ' + up.from + ' เดิมยังมีอยู่ ' + up.count + ' คน จะรวมอยู่ชั้นเดียวกัน ควรเลื่อน ' + up.from + ' ก่อน' : ''))) return;
+      if (recent.length && !confirm('⚠️ ' + recent.map(function (x) { return x.from + ' (เลื่อนเมื่อ ' + x.last + ')'; }).join(', ') + '\n\nเคยเลื่อนชั้นไปแล้ว ถ้ากดต่อนักเรียนจะขึ้นอีก 1 ชั้น ต้องการทำต่อจริงหรือไม่?')) return;
+      callApi('adminPromoteGrades', [TOKEN, g ? [g] : [], recent.length > 0]).then(function (r) {
+        showMsg('ppMsg', 'เลื่อนชั้นสำเร็จ ' + r.moved + ' คน เก็บเข้าข้อมูลสำรอง ' + r.archived + ' คน', 'success'); initPromoteTab(); loadPromotePlan_();
+      }).catch(function (e) { if (!handleAuthError(e)) { showMsg('ppMsg', e.message, 'error'); loadPromotePlan_(); } });
+    });
+
+    // ---- ซ้ำชั้น / ข้อมูลสำรอง (แอดมิน) ----
+    function initRepeatTab_() {
+      if (!el_('rpFromGrade').options.length) {
+        fillSelect(el_('rpFromGrade'), gradeOptions, 'ทั้งหมด'); fillSelect(el_('rpFromRoom'), roomOptions, 'ทั้งหมด');
+        fillSelect(el_('rpToGrade'), gradeOptions, 'เลือกชั้น'); fillSelect(el_('rpToRoom'), roomOptions, 'ห้องเดิม');
+      }
+      el_('rpResults').innerHTML = el_('rpMsg').innerHTML = ''; el_('rpTarget').style.display = 'none';
+      el_('rpToGrade').value = el_('rpToRoom').value = ''; el_('rpType').value = 'repeat';     // ไม่ให้ชั้นปลายทางรอบก่อนค้าง
+    }
+    function repeatInfo_(s) { return '<div class="one-line">' + codesCompact(s) + '</div><div class="one-line" style="color:var(--muted);font-size:13px;">' + (s.archived ? '📦 ข้อมูลสำรอง จาก ' : 'ปัจจุบัน ') + escapeHtml(s.grade + '/' + s.room) + '</div>'; }
+    function searchRepeat_() {
+      el_('rpTarget').style.display = 'none'; el_('rpResults').innerHTML = '<div class="loading">กำลังค้นหา...</div>';
+      return callApi('searchRepeatStudents', [TOKEN, el_('rpQuery').value, { grade: el_('rpFromGrade').value, room: el_('rpFromRoom').value, archived: el_('rpArchived').checked }]).then(function (list) {
+        if (!list.length) { el_('rpResults').innerHTML = '<div class="empty">ไม่พบนักเรียน</div>'; return; }
+        el_('rpResults').innerHTML = '<label class="rp-row"><input type="checkbox" id="rpAll"><div>เลือกทั้งหมด (' + list.length + ' คน)</div></label>' + list.map(function (s) {
+          return '<label class="rp-row"><input type="checkbox" class="rpChk" value="' + escapeHtml(s.id) + '">' + (s.photoUrl ? '<img class="thumb" src="' + s.photoUrl + '">' : '') + '<div>' + repeatInfo_(s) + '</div></label>'; }).join('');
+        el_('rpAll').addEventListener('change', function () { const on = this.checked; document.querySelectorAll('.rpChk').forEach(function (c) { c.checked = on; }); });
+        el_('rpTarget').style.display = '';
+      }).catch(function (e) { el_('rpResults').innerHTML = ''; if (!handleAuthError(e)) showMsg('rpMsg', e.message, 'error'); });
+    }
+    el_('btnRpSearch').addEventListener('click', function () { el_('rpMsg').innerHTML = ''; searchRepeat_(); });
+    el_('rpQuery').addEventListener('keydown', function (e) { if (e.key === 'Enter') el_('btnRpSearch').click(); });
+    el_('btnRpMove').addEventListener('click', function () {
+      const ids = Array.prototype.map.call(document.querySelectorAll('.rpChk:checked'), function (c) { return c.value; }), g = el_('rpToGrade').value, r = el_('rpToRoom').value, t = el_('rpType');
+      const say = function (m, k) { showMsg('rpMsg', m, k); el_('rpMsg').scrollIntoView({ block: 'center' }); };
+      if (!ids.length) { say('กรุณาติ๊กเลือกนักเรียน', 'error'); return; }
+      if (!g) { say('กรุณาเลือกชั้นที่จะให้มาอยู่', 'error'); return; }
+      if (!confirm('ยืนยัน' + (t.value === 'repeat' ? 'ซ้ำชั้น' : 'เรียนต่อ') + ' ' + ids.length + ' คน ไปอยู่ ' + g + ' / ' + (r ? 'ห้อง ' + r : 'ห้องเดิม') + '?')) return;
+      callApi('moveStudentsBack', [TOKEN, ids, g, r, t.value]).then(function (x) {
+        say('ย้ายสำเร็จ ' + x.count + ' คน' + (x.failed.length ? ' ไม่สำเร็จ ' + x.failed.length + ' คน: ' + x.failed.slice(0, 3).join(', ') : ''), x.failed.length ? 'error' : 'success'); el_('rpToGrade').value = ''; searchRepeat_();
+      }).catch(function (e) { if (!handleAuthError(e)) say(e.message, 'error'); });
+    });
+
+    // ---- ครู: พบนักเรียนซ้ำชั้น ----
+    el_('btnMcRepeat').addEventListener('click', function () { closeFloat_(); el_('trpCode').value = ''; el_('trpResult').innerHTML = ''; el_('repeatModal').classList.add('active'); setTimeout(function () { el_('trpCode').focus(); }, 100); });
+    el_('btnCloseRepeat').addEventListener('click', function () { el_('repeatModal').classList.remove('active'); });
+    el_('trpCode').addEventListener('keydown', function (e) { if (e.key === 'Enter') el_('btnTrpFind').click(); });
+    el_('btnTrpFind').addEventListener('click', function () {
+      const box = el_('trpResult'), fail = function (e) { if (!handleAuthError(e)) box.innerHTML = '<div class="msg error">' + escapeHtml(e.message) + '</div>'; };
+      box.innerHTML = '<div class="loading">กำลังค้นหา...</div>';
+      callApi('searchRepeatStudents', [TOKEN, el_('trpCode').value]).then(function (list) {
+        const s = list[0], room = MY_SCOPE ? MY_SCOPE.grade + '/' + MY_SCOPE.room : 'ห้องของฉัน';
+        if (!s) { box.innerHTML = '<div class="msg error">ไม่พบเลขประจำตัวนี้ กรุณาตรวจสอบ</div>'; return; }
+        box.innerHTML = '<div class="rp-row" style="cursor:default;">' + (s.photoUrl ? '<img class="thumb" src="' + s.photoUrl + '">' : '') + '<div>' + repeatInfo_(s) + '</div></div>' +
+          (s.can ? '<button class="btn full" type="button" id="btnTrpOk" style="margin-top:12px;">ซ้ำชั้น รับเข้า ' + escapeHtml(room) + '</button>' : '<div class="msg error" style="margin-top:10px;">นักเรียนคนนี้ไม่ได้เลื่อนขึ้นไปจากระดับชั้นของคุณ กรุณาติดต่อแอดมิน</div>');
+        if (s.can) el_('btnTrpOk').addEventListener('click', function () {
+          callApi('moveStudentsBack', [TOKEN, [s.id]]).then(function () { el_('repeatModal').classList.remove('active'); showMsg('mcMsg', 'รับ ' + (fullNameOf_(s.customFields) || s.realId || s.tempId) + ' เข้าห้องแล้ว', 'success'); loadMyClass(); }).catch(fail);
+        });
+      }).catch(fail);
+    });
+
     let promoteListCache = [];
 
     function initPromoteTab() {
@@ -4278,7 +4405,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         fillSelect(document.getElementById('promoteFromGrade'), gradeOptions, null);
         fillSelect(document.getElementById('promoteFromRoom'), roomOptions, 'ทั้งระดับชั้น (ทุกห้อง)');
         fillSelect(document.getElementById('promoteToGrade'), gradeOptions, null);
-        fillSelect(document.getElementById('promoteToRoom'), roomOptions, null);
+        fillSelect(document.getElementById('promoteToRoom'), roomOptions, 'ห้องเดิม');
       }
       promoteListCache = [];
       document.getElementById('promoteResults').innerHTML = '<div class="hint">เลือกระดับชั้น/ห้องเดิม แล้วกดค้นหารายชื่อ</div>';
@@ -4319,8 +4446,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       if (!ids.length) { showMsg('promoteMsg', 'กรุณาเลือกนักเรียนที่ต้องการเลื่อนชั้นอย่างน้อย 1 คน', 'error'); return; }
       const newGrade = document.getElementById('promoteToGrade').value;
       const newRoom = document.getElementById('promoteToRoom').value;
-      if (!newGrade || !newRoom) { showMsg('promoteMsg', 'กรุณาเลือกระดับชั้นและห้องใหม่', 'error'); return; }
-      if (!confirm('ยืนยันเลื่อนชั้น ' + ids.length + ' คน ไปที่ ' + newGrade + ' / ห้อง ' + newRoom + '?')) return;
+      if (!newGrade) { showMsg('promoteMsg', 'กรุณาเลือกระดับชั้นใหม่', 'error'); return; }
+      if (!confirm('ยืนยันเลื่อนชั้น ' + ids.length + ' คน ไปที่ ' + newGrade + ' / ' + (newRoom ? 'ห้อง ' + newRoom : 'ห้องเดิม') + '?')) return;
       const btn = document.getElementById('btnConfirmPromote');
       btn.disabled = true; btn.textContent = 'กำลังเลื่อนชั้น...';
       google.script.run
@@ -4340,7 +4467,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     // ลบข้อมูลนักเรียนทั้งหมด (อันตราย — ใช้ตอนล้างระบบเท่านั้น)
     // ===================================================================
     document.getElementById('btnDeleteAllStudents').addEventListener('click', function () {
-      if (!confirm('คำเตือน: การกระทำนี้จะลบข้อมูลนักเรียน "ทุกคน" และรูปภาพ "ทุกไฟล์" ในทุกโฟลเดอร์ทิ้งทั้งหมด ไม่สามารถกู้คืนได้ ยืนยันที่จะดำเนินการต่อหรือไม่?')) return;
+      if (!confirm('คำเตือน: การกระทำนี้จะลบข้อมูลนักเรียน "ทุกคน" และรูปภาพ "ทุกไฟล์" ในทุกโฟลเดอร์ทิ้งทั้งหมด (รวมรูปของคนในข้อมูลสำรอง) ไม่สามารถกู้คืนได้ ยืนยันที่จะดำเนินการต่อหรือไม่?')) return;
       if (!confirm('ยืนยันอีกครั้ง: ต้องการลบข้อมูลทั้งระบบจริงๆใช่ไหม?')) return;
       const btn = document.getElementById('btnDeleteAllStudents');
       btn.disabled = true; btn.textContent = 'กำลังลบ...';
@@ -4599,7 +4726,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       if (!list.length) { container.innerHTML = '<div class="empty">ยังไม่มีประวัติการส่งข้อมูล</div>'; return; }
       let html = '<table><tr><th><input type="checkbox" id="historySelectAll"></th><th>ประเภท</th><th>รหัส / ชื่อ</th><th>วันที่ส่ง</th><th>เส้นทาง</th><th>สถานะ</th></tr>';
       list.forEach(function (h) {
-        const fakeStudent = { realId: h.realId, tempId: h.tempId, customFields: h.customFields, phone: h.phone };
+        const fakeStudent = { realId: h.realId, tempId: h.tempId, customFields: h.customFields, phone: h.phone, moveTag: h.moveTag };
         const statusHtml = h.downloadedAt
           ? '<span class="badge status-approved">บริษัทดาวน์โหลดแล้ว ' + escapeHtml(h.downloadedAt) + '</span>'
           : '<span class="badge status-waiting">รอบริษัทดาวน์โหลด</span>';
@@ -4805,7 +4932,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
           '<td>' + escapeHtml(it.realId || '-') + '</td>' +
           '<td>' + escapeHtml(it.tempId) + '</td>' +
           '<td style="font-size:12px;">' + formatCustomFieldsSummary(it.customFields, it.phone) + '</td>' +
-          '<td>' + escapeHtml(it.grade + ' / ' + it.room) + '</td>' +
+          '<td>' + escapeHtml(it.grade + ' / ' + it.room) + tagHtml_(it) + '</td>' +
           '<td style="font-size:12px;">' + (it.photoPath ? escapeHtml(it.photoPath) : '<span class="hint">-</span>') + '</td>' +
           '<td>' + (it.photoFile ? escapeHtml(it.photoFile) : '<span class="hint">-</span>') + '</td>' +
           '</tr>';
@@ -4989,7 +5116,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       let html = '<table><tr><th><input type="checkbox" id="' + selectAllId + '"></th><th>รูป</th><th>รหัส / ชื่อ</th><th>ชั้น/ห้อง</th><th>วันที่ส่ง</th>' +
         (showPath ? '<th>เส้นทาง</th>' : '') + '</tr>';
       list.forEach(function (it) {
-        const fakeStudent = { realId: it.realId, tempId: it.tempId, customFields: it.customFields, phone: it.phone };
+        const fakeStudent = { realId: it.realId, tempId: it.tempId, customFields: it.customFields, phone: it.phone, moveTag: it.moveTag };
         html += '<tr><td><input type="checkbox" class="' + chkClass + '" value="' + it.rowNum + '"></td>' +
           '<td>' + (it.photoUrl ? '<img class="thumb" src="' + it.photoUrl + '">' : '-') + '</td>' +
           '<td style="font-size:12px;">' + codesAndNameRow(fakeStudent) + '</td>' +
@@ -5034,7 +5161,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         inlineFields.forEach(function (f) {
           html += '<td>' + escapeHtml((it.customFields && it.customFields[f.id]) || '-') + '</td>';
         });
-        html += '<td>' + escapeHtml((it.grade || '') + (it.room ? ' / ' + it.room : '')) + '</td>' +
+        html += '<td>' + escapeHtml((it.grade || '') + (it.room ? ' / ' + it.room : '')) + tagHtml_(it) + '</td>' +
           '<td>' + escapeHtml(it.date) + ' ' + escapeHtml(it.hour) + ':00</td>' +
           '<td style="font-size:11px;">' + (it.photoPath ? escapeHtml(it.photoPath) : '<span class="hint">-</span>') + '</td>' +
           '</tr>';
