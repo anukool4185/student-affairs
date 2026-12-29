@@ -129,12 +129,31 @@
     #qrInstallModal { align-items: center !important; padding: 12px !important; }
     #qrInstallModal .modal-box { border-radius: 14px !important; max-height: 94vh; }
     #qrInstallModal h2 { padding: 0 34px; font-size: 18px; }
-    #floatAsk.mid { top: 50%; bottom: auto; transform: translate(-50%, -50%); z-index: 400; }
+    #floatAsk.mid { top: 50%; bottom: auto; transform: translate(-50%, -50%); z-index: 400; max-height: 92vh; overflow-y: auto; }
+    .news-li { max-height: 38vh; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
+    .news-li li { padding: 7px 0; border-bottom: 1px solid var(--border); }
+    .news-mute { display: flex !important; align-items: center; gap: 8px; margin: 10px 0 0 !important; font-size: 14px; cursor: pointer; }
+    .news-mute input { width: 20px !important; height: 20px; margin: 0; flex: 0 0 auto; }
+    /* ป้าย NEW! ในแถวนักเรียนใหม่ */
+    .new-tag { display: inline-block; padding: 1px 7px; margin: 3px 6px 3px 2px; border-radius: 9px; color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .4px; line-height: 1.5; background: linear-gradient(100deg, #dc2626 20%, #f97316 45%, #facc15 50%, #f97316 55%, #dc2626 80%); background-size: 260% 100%; animation: newShine 2.2s linear infinite, newHop 1.1s ease-in-out infinite; }
+    @keyframes newShine { from { background-position: 130% 0; } to { background-position: -130% 0; } }
+    @keyframes newHop { 0%, 100% { transform: translateY(1px) scale(1); } 50% { transform: translateY(-1.500px) scale(1.080) rotate(-2deg); } }
+    /* จำนวนคนใหม่บนเมนู "ห้องของฉัน" + ข้อความลอยที่ไอคอน */
+    [data-tab="myClass"] { position: relative; }
+    .nb-n { position: absolute; top: 2px; left: calc(50% + 6px); min-width: 17px; height: 17px; padding: 0 4px; box-sizing: border-box; border-radius: 9px; background: #dc2626; color: #fff; font-size: 11px; font-weight: 700; line-height: 17px; text-align: center; }
+    #tabNav .nb-n { position: static; display: inline-block; margin-left: 6px; }
+    #newBubble { position: fixed; z-index: 160; display: flex; align-items: center; background: #dc2626; color: #fff; border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,.3); animation: nbFloat 1.8s ease-in-out infinite; }
+    #newBubble button { border: 0; background: none; color: #fff; font: inherit; font-size: 14px; font-weight: 600; padding: 9px 4px 9px 12px; cursor: pointer; white-space: nowrap; }
+    #newBubble .bx { padding: 9px 12px 9px 8px; }
+    #newBubble i { position: absolute; width: 12px; height: 12px; background: #dc2626; transform: rotate(45deg); }
+    @keyframes nbFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    @media (max-width: 767px) { body.has-nb #floatAsk:not(.mid) { bottom: calc(var(--bn-h) + 66px + env(safe-area-inset-bottom)); } }
+    @media (prefers-reduced-motion: reduce) { .new-tag, #newBubble { animation: none; } }
     .sv-tb.me td { cursor: pointer; }
     .lock-in { background: #f1f5f9 !important; color: #475569; cursor: not-allowed; }
     #floatAsk { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom)); width: min(420px, calc(100% - 20px)); box-sizing: border-box; z-index: 150; background: #fff; border: 2px solid #15803d; border-radius: 14px; padding: 14px; box-shadow: 0 10px 34px rgba(15,23,42,.35); max-height: 60vh; overflow-y: auto; }
     @media (max-width: 767px) { #floatAsk { bottom: calc(var(--bn-h) + 10px + env(safe-area-inset-bottom)); } }
-    #floatAsk h3 { margin: 0 34px 6px 0; font-size: 16px; }
+    #floatAsk h3 { text-wrap: balance; margin: 0 34px 6px 0; font-size: 16px; }
     #floatAsk .x { position: absolute; right: 6px; top: 6px; width: 38px; height: 38px; border: 0; background: none; font-size: 18px; cursor: pointer; }
     #floatAsk .acts { display: flex; gap: 6px; margin-top: 10px; }
     #floatAsk .acts button { flex: 1 1 0; min-width: 0; padding: 9px 4px; }
@@ -456,7 +475,7 @@
 <meta name="apple-mobile-web-app-title" content="DATA-STC.SCHOOL">
 <meta name="application-name" content="DATA-STC.SCHOOL">
 <script>
-var APP_VERSION='1.7.0', APP_VERSION_DATE='29/12/2569';
+var APP_VERSION='1.8.0', APP_VERSION_DATE='29/12/2569';
 document.addEventListener('DOMContentLoaded',function(){
   var t='เวอร์ชัน '+APP_VERSION+' ('+APP_VERSION_DATE+')';
   document.querySelectorAll('.app-version').forEach(function(e){e.textContent=t;});
@@ -2550,7 +2569,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       google.script.run.logout(TOKEN);
       sessionStorage.clear();
       TOKEN = null; ROLE = null; MY_SCOPE = null;
-      formFields = []; lastSearchResults = []; photoListCache = []; MYCLASS = []; MCSEL = {}; ASKED_NEW = false; closeFloat_();
+      formFields = []; lastSearchResults = []; photoListCache = []; MYCLASS = []; MCSEL = {}; ASKED_NEW = false; closeFloat_(); resetNew_(); setTimeout(showNews_, 300);
       document.getElementById('mcList').innerHTML = '';
       document.querySelectorAll('.modal-overlay.active').forEach(function (m) { m.classList.remove('active'); });
       TPROFILE = null; tpCreate = null; TEACHERS = []; myFull = null; clearTimeout(myShow);
@@ -2568,7 +2587,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         alert(err.message + ' กรุณาเข้าสู่ระบบใหม่');
         document.body.classList.remove('app-on');
         myFull = null;
-        TOKEN = null; ROLE = null; MYCLASS = []; MCSEL = {}; ASKED_NEW = false; TPROFILE = null; closeFloat_();
+        TOKEN = null; ROLE = null; MYCLASS = []; MCSEL = {}; ASKED_NEW = false; TPROFILE = null; closeFloat_(); resetNew_();
         document.querySelectorAll('.modal-overlay.active').forEach(function (m) { m.classList.remove('active'); });
         sessionStorage.clear();
         document.getElementById('appScreen').style.display = 'none';
@@ -3250,18 +3269,125 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       });
       document.body.appendChild(d);
     }
+    // ---------------------------------------------------------------
+    // ข่าวนักเรียนเข้าใหม่/ย้ายห้อง
+    // (1) หน้าเลือกโหมด: เด้งให้ทุกคนเห็น จำผลการกดไว้ในเครื่อง (ยังไม่ล็อกอิน จึงไม่รู้ว่าเป็นใคร)
+    // ---------------------------------------------------------------
+    let newsAt = 0;
+    function newsMem_() { try { return JSON.parse(store_('sps_news') || '{}') || {}; } catch (e) { return {}; } }
+    function newsSave_(o) { store_('sps_news', JSON.stringify(Object.assign(newsMem_(), o))); }
+    function showNews_() {
+      if (TOKEN || newsMem_().mute > Date.now()) return;
+      newsAt = Date.now();
+      callApi('getClassNews', []).then(function (list) { popNews_(list || []); }).catch(function () { /* ไม่ใช่เรื่องสำคัญ เงียบไว้ */ });
+    }
+    function popNews_(all) {
+      if (TOKEN) return;
+      if (document.querySelector('.modal-overlay.active')) { setTimeout(function () { popNews_(all); }, 3000); return; }
+      const m = newsMem_(), list = all.filter(function (e) { return e.at > (m.seen || 0); });
+      if (!list.length || m.mute > Date.now()) return;
+      const g = {}, order = [];
+      list.forEach(function (e) {
+        const k = e.type === 'move' ? '🔁 มีนักเรียนย้ายจาก ' + e.from + ' ไป ' + e.to : '🆕 ' + e.to + ' มีนักเรียนเข้าใหม่';
+        if (!g[k]) { g[k] = 0; order.push(k); } g[k]++;
+      });
+      float_('📣 มีนักเรียนเข้าใหม่ / ย้ายห้อง', '<ul class="news-li">' + order.map(function (k) { return '<li>' + escapeHtml(k) + ' <b>' + g[k] + ' คน</b></li>'; }).join('') + '</ul><label class="news-mute"><input type="checkbox" id="newsMute"> ไม่แสดงอีก 30 วัน</label>', [
+        ['ทราบแล้ว', function () { newsSave_({ seen: Math.max.apply(null, list.map(function (e) { return e.at; })) }); }]
+      ]);
+      const f = el_('floatAsk'); f.classList.add('mid', 'news'); f.querySelector('.acts .secondary').remove();
+      el_('newsMute').addEventListener('change', function () { newsSave_({ mute: this.checked ? Date.now() + 30 * 86400000 : 0 }); });
+    }
+    setTimeout(showNews_, 0);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && !TOKEN && !el_('floatAsk') && Date.now() - newsAt > 300000) showNews_(); });
+
+    // (2) ครู: จำนวน + ข้อความลอยที่ไอคอน "ห้องของฉัน" และป้าย NEW! ในแถว
+    let nbSeen = {}, nbClosed = {}, nbQueue = [], nbTimer = null, nbObs = null, nbGo = false;
+    function setMyClass_(list) {
+      list.forEach(function (s) { if (s.joined && nbSeen[s.id] === s.joined.at) s.joined.seen = true; });
+      MYCLASS = list; newBadge_();
+    }
+    function resetNew_() { nbSeen = {}; nbClosed = {}; nbQueue = []; clearTimeout(nbTimer); nbGo = false; if (nbObs) nbObs.disconnect(); closeBubble_(); }
+    function closeBubble_() { const b = el_('newBubble'); if (b) b.remove(); document.body.classList.remove('has-nb'); }
+    function newBadge_() {
+      if (ROLE !== 'teacher') return;
+      const un = MYCLASS.filter(function (s) { return s.joined && !s.joined.seen; });
+      document.querySelectorAll('[data-tab="myClass"]').forEach(function (b) {
+        let n = b.querySelector('.nb-n');
+        if (!un.length) { if (n) n.remove(); return; }
+        if (!n) { n = document.createElement('span'); n.className = 'nb-n'; b.appendChild(n); }
+        n.textContent = un.length;
+      });
+      const fresh = un.filter(function (s) { return nbClosed[s.id] !== s.joined.at; });
+      if (!fresh.length) return;
+      fresh.forEach(function (s) { nbClosed[s.id] = s.joined.at; });     // ข้อความลอยขึ้นครั้งเดียวต่อคนใหม่หนึ่งชุด
+      closeBubble_();
+      const d = document.createElement('div'); d.id = 'newBubble'; d.setAttribute('role', 'status');
+      d.innerHTML = '<i></i><button type="button" class="go"></button><button type="button" class="bx" aria-label="ปิด">✕</button>';
+      d.querySelector('.go').textContent = '🎉 มีนักเรียนเข้า/ย้าย มาใหม่ ' + un.length + ' คน';
+      d.querySelector('.bx').addEventListener('click', closeBubble_);
+      d.querySelector('.go').addEventListener('click', function () {
+        closeBubble_(); el_('mcQuery').value = ''; nbGo = true;
+        if (el_('panel-myClass').classList.contains('active')) renderMyClass(); else switchTab('myClass');
+      });
+      document.body.appendChild(d); document.body.classList.add('has-nb'); placeBubble_();
+    }
+    function placeBubble_() {
+      const d = el_('newBubble'); if (!d) return;
+      const t = Array.prototype.filter.call(document.querySelectorAll('[data-tab="myClass"]'), function (b) { return b.getClientRects().length; })[0]; if (!t) return;
+      const r = t.getBoundingClientRect(), up = r.top > innerHeight / 2, mid = r.left + r.width / 2;
+      const left = Math.max(8, Math.min(mid - d.offsetWidth / 2, innerWidth - d.offsetWidth - 8));
+      d.style.left = left + 'px'; d.style.top = (up ? r.top - d.offsetHeight - 12 : r.bottom + 12) + 'px';
+      const a = d.querySelector('i'); a.style.left = Math.max(10, Math.min(mid - left - 6, d.offsetWidth - 24)) + 'px'; a.style[up ? 'bottom' : 'top'] = '-5px'; a.style[up ? 'top' : 'bottom'] = 'auto';
+    }
+    window.addEventListener('resize', function () { setTimeout(placeBubble_, 50); });
+    window.addEventListener('scroll', placeBubble_, { passive: true });
+    /** แถวนักเรียนใหม่ปรากฏบนจอจริง ≥ 0.7 วินาที = ครูเห็นแล้ว → เริ่มนับ 1 วัน */
+    function watchNewRows_() {
+      if (nbObs) nbObs.disconnect();
+      const rows = {}; MYCLASS.forEach(function (s) { if (s.joined) rows[s.id] = s; });
+      const trs = Array.prototype.filter.call(document.querySelectorAll('#mcList tr[data-id]'), function (tr) { return rows[tr.dataset.id]; });
+      if (nbGo && trs.length) { nbGo = false; const go = trs.filter(function (tr) { return !rows[tr.dataset.id].joined.seen; })[0] || trs[0]; setTimeout(function () { go.scrollIntoView({ block: 'center' }); }, 60); }
+      const wait = trs.filter(function (tr) { return !rows[tr.dataset.id].joined.seen; });
+      if (!wait.length || !window.IntersectionObserver) return;
+      const obs = nbObs = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          const tr = e.target, s = rows[tr.dataset.id];
+          clearTimeout(tr._nb);
+          if (!e.isIntersecting) return;
+          const look = function () {
+            if (nbObs !== obs || !tr.isConnected || !TOKEN) return;
+            if (document.hidden || document.querySelector('.modal-overlay.active')) { tr._nb = setTimeout(look, 700); return; }
+            obs.unobserve(tr); s.joined.seen = true; nbSeen[s.id] = s.joined.at; nbQueue.push(s.id); newBadge_();
+            clearTimeout(nbTimer); nbTimer = setTimeout(function () { const q = nbQueue; nbQueue = []; if (TOKEN && q.length) callApi('markNewSeen', [TOKEN, q]).catch(function () { /* ครั้งหน้าจะขึ้นใหม่เอง */ }); }, 600);
+          };
+          tr._nb = setTimeout(look, 700);
+        });
+      }, { threshold: 0.6 });
+      wait.forEach(function (tr) { obs.observe(tr); });
+    }
+    // เปิดแอปค้างไว้ก็ยังรู้: เช็กเงียบๆ ทุก 2 นาที
+    setInterval(function () {
+      if (ROLE !== 'teacher' || !TOKEN || document.hidden || isUserBusy_()) return;
+      const t = TOKEN;
+      callApi('listStudents', [t, {}]).then(function (list) {
+        if (TOKEN !== t || isUserBusy_()) return;
+        const before = JSON.stringify(MYCLASS); setMyClass_(list);
+        if (JSON.stringify(MYCLASS) !== before && el_('panel-myClass').classList.contains('active')) renderMyClass();
+      }).catch(function () { /* รอบหน้าลองใหม่ */ });
+    }, 120000);
+
     function loadMyClass() {
       const box = document.getElementById('mcList');
       if (!MYCLASS.length) box.innerHTML = '<div class="loading">กำลังโหลด...</div>';
       offerPasskey_();
       if (!ASKED_NEW) {
         ASKED_NEW = true;
-        float_('มีนักเรียนย้ายห้อง หรือเข้าใหม่ หรือไม่?', 'ถ้าไม่มี กดปิดได้เลย', [
-          ['➕ มีเข้าใหม่', function () { switchTab('register'); }],
-          ['🔁 มีย้ายห้อง', function () { DATA_SUB = 'move'; switchTab('dataManage'); }]
+        float_('มีนักเรียนย้ายไปห้อง\u2060อื่น หรือเข้าใหม่ หรือ\u2060ไม่?', 'ถ้าไม่มี กดปิดได้เลย', [
+          ['➕ เข้าใหม่', function () { switchTab('register'); }],
+          ['🔁 ย้ายไปห้องอื่น', function () { DATA_SUB = 'move'; switchTab('dataManage'); }]
         ]);
       }
-      callApi('listStudents', [TOKEN, {}]).then(function (list) { MYCLASS = list; renderMyClass(); })
+      callApi('listStudents', [TOKEN, {}]).then(function (list) { setMyClass_(list); renderMyClass(); })
         .catch(function (e) { if (!handleAuthError(e)) box.innerHTML = '<div class="msg error">' + escapeHtml(e.message) + '</div>'; });
     }
     /** ครูกดเมนู "ข้อมูล": มีคนยังไม่มีรหัสจริง → แจ้งและเปิดแท็บยืนยันรหัสจริงให้, ครบแล้ว → ค้นหา/แก้ไขตามเดิม */
@@ -3276,7 +3402,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       switchSubTab('searchEdit');
       const seq = subTabSeq;
       callApi('listStudents', [TOKEN, {}]).then(function (list) {
-        MYCLASS = list;
+        setMyClass_(list);
         if (missing().length && seq === subTabSeq && document.getElementById('panel-dataManage').classList.contains('active') && !document.querySelector('.modal-overlay.active')) go();
       }).catch(function () { /* แท็บค้นหาแจ้งปัญหาเองอยู่แล้ว */ });
     }
@@ -3303,9 +3429,9 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         return '<tr data-id="' + s.id + '">' +
           '<td class="mc-ck"><label><input type="checkbox" aria-label="เลือก ' + escapeHtml(fullNameOf_(s.customFields) || s.activeCode) + '"' + (MCSEL[s.id] ? ' checked' : '') + ' onchange="mcTick_(' + q + ', this.checked)"></label></td>' +
           '<td style="width:38px;cursor:pointer;" onclick="openMyClassStudent(' + q + ')">' + (s.photoUrl ? '<img class="thumb" src="' + s.photoUrl + '">' : '-') + '</td>' +
-          '<td style="cursor:pointer;" class="mc-name" onclick="openMyClassStudent(' + q + ')"><div class="one-line">' + codesCompact(s) + '</div><div class="one-line" style="color:var(--muted);">' + statusBadge(s) + (s.confirmedAt ? ' <span class="badge status-published">✓ ยืนยันแล้ว</span>' : '') + '</div></td></tr>';
+          '<td style="cursor:pointer;" class="mc-name" onclick="openMyClassStudent(' + q + ')"><div class="one-line">' + codesCompact(s) + '</div><div class="one-line" style="color:var(--muted);">' + (s.joined ? '<span class="new-tag" title="' + (s.joined.type === 'move' ? 'ย้ายมาจาก ' + escapeHtml(s.joined.from) : 'เข้าใหม่') + '">NEW!</span>' : '') + statusBadge(s) + (s.confirmedAt ? ' <span class="badge status-published">✓ ยืนยันแล้ว</span>' : '') + '</div></td></tr>';
       }).join('') + '</table>';
-      fitBoxes_();
+      fitBoxes_(); watchNewRows_();
     }
     function mcTick_(id, on) { if (on) MCSEL[id] = true; else delete MCSEL[id]; mcSyncSel_(); }
     document.getElementById('mcAll').addEventListener('change', function () { const on = this.checked; mcVisible_().forEach(function (s) { if (on) MCSEL[s.id] = true; else delete MCSEL[s.id]; }); renderMyClass(); });
