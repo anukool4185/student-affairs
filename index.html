@@ -83,6 +83,22 @@
     .cfi.saved { background: #fef9c3; border-color: #facc15; }
     .cfi { transition: opacity .6s ease, max-height .6s ease, margin .6s ease, padding .6s ease; }
     .cfi.fade { opacity: 0; max-height: 0 !important; margin: 0; padding-top: 0; padding-bottom: 0; overflow: hidden; }
+    #camOverlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 100001; background: #000; flex-direction: column; }
+    #camStage { flex: 1 1 auto; min-height: 0; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    #camVideo { max-width: 100%; max-height: 100%; }
+    #cropCanvas { position: absolute; }
+    #cropBox { position: absolute; box-sizing: border-box; border: 2px solid #fff; box-shadow: 0 0 0 9999px rgba(0,0,0,.6); touch-action: none; cursor: move; }
+    #cropBox .crop-h { position: absolute; width: 44px; height: 44px; touch-action: none; }
+    #cropBox .crop-h::after { content: ''; position: absolute; left: 13px; top: 13px; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 2px solid #2563eb; box-sizing: border-box; }
+    #cropBox .crop-h[data-h="nw"] { left: -23px; top: -23px; cursor: nwse-resize; }
+    #cropBox .crop-h[data-h="ne"] { right: -23px; top: -23px; cursor: nesw-resize; }
+    #cropBox .crop-h[data-h="sw"] { left: -23px; bottom: -23px; cursor: nesw-resize; }
+    #cropBox .crop-h[data-h="se"] { right: -23px; bottom: -23px; cursor: nwse-resize; }
+    #camMsg { position: absolute; left: 12px; right: 12px; top: 12px; color: #fff; text-align: center; font-size: 14px; pointer-events: none; }
+    .cam-bar { flex: 0 0 auto; position: relative; z-index: 1; display: flex; gap: 6px; justify-content: center; align-items: center; padding: 8px 10px; background: #0f172a; }
+    .cam-bar:last-child { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+    .crop-opt { flex: 0 1 auto; min-width: 0; white-space: nowrap; background: transparent; color: #cbd5e1; border: 1px solid #475569; border-radius: 999px; padding: 6px 9px; font-size: 12px; font-family: inherit; cursor: pointer; }
+    .crop-opt.active { background: #fff; color: #0f172a; border-color: #fff; font-weight: 700; }
     .cf-row { display: flex; gap: 6px; align-items: flex-end; margin-bottom: 8px; flex-wrap: nowrap; }
     .cf-row > .cf-field { flex: 1 1 0; min-width: 0; }
     .cf-row > .cf-field label { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: clamp(11px, 3.2vw, 14px); }
@@ -341,7 +357,7 @@
 <meta name="apple-mobile-web-app-title" content="DATA-STC.SCHOOL">
 <meta name="application-name" content="DATA-STC.SCHOOL">
 <script>
-var APP_VERSION='1.3.0', APP_VERSION_DATE='13/11/2569';
+var APP_VERSION='1.4.0', APP_VERSION_DATE='29/12/2569';
 document.addEventListener('DOMContentLoaded',function(){
   var t='เวอร์ชัน '+APP_VERSION+' ('+APP_VERSION_DATE+')';
   document.querySelectorAll('.app-version').forEach(function(e){e.textContent=t;});
@@ -512,6 +528,32 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       </div>
     </div>
   </div>
+  <!-- กล้องในแอป + ครอบภาพ (ใช้ร่วมกันทุกจุดที่เพิ่มรูป) -->
+  <div id="camOverlay" style="display:none;">
+    <div id="camStage">
+      <video id="camVideo" playsinline autoplay muted></video>
+      <canvas id="cropCanvas" style="display:none;"></canvas>
+      <div id="cropBox" style="display:none;">
+        <i class="crop-h" data-h="nw"></i><i class="crop-h" data-h="ne"></i><i class="crop-h" data-h="sw"></i><i class="crop-h" data-h="se"></i>
+      </div>
+      <div id="camMsg"></div>
+    </div>
+    <div id="cropTools" class="cam-bar" style="display:none;">
+      <button type="button" class="crop-opt" data-ratio="3:4">3:4 รูปนักเรียน</button>
+      <button type="button" class="crop-opt" data-ratio="1:1">1:1</button>
+      <button type="button" class="crop-opt" data-ratio="free">อิสระ</button>
+      <button type="button" class="crop-opt" data-ratio="full">ภาพเต็ม</button>
+      <button type="button" class="crop-opt" id="cropRotate">↻ หมุน</button>
+    </div>
+    <div class="cam-bar">
+      <button class="btn secondary" type="button" id="camCancel">ยกเลิก</button>
+      <button class="btn secondary" type="button" id="camSwitch">🔄 สลับกล้อง</button>
+      <button class="btn" type="button" id="camSnap">📸 ถ่าย</button>
+      <button class="btn" type="button" id="camNative" style="display:none;">เปิดกล้องของเครื่อง</button>
+      <button class="btn secondary" type="button" id="camRetake" style="display:none;">ถ่ายใหม่</button>
+      <button class="btn" type="button" id="camUse" style="display:none;">✓ ใช้รูปนี้</button>
+    </div>
+  </div>
   <div class="modal-overlay" id="photoMobileModal">
     <div class="modal-box">
       <button class="modal-close" id="btnClosePhotoMobile" type="button" title="ปิด">✕</button>
@@ -529,7 +571,11 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 
       <div id="editPhotoPreviewWrap"></div>
       <label>เปลี่ยนรูปภาพ</label>
-      <input type="file" id="editPhotoFile" accept="image/*">
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+        <button class="btn small" type="button" id="btnEditCamera">📷 ถ่ายรูป</button>
+        <input type="file" id="editPhotoFile" accept="image/*" style="flex:1 1 160px;min-width:0;">
+      </div>
+      <div id="editPhotoPicked" class="hint"></div>
       <div class="hint">อัปโหลดแล้วรูปจะเข้าโฟลเดอร์ชั่วคราวก่อน (สถานะกลับเป็น "รอเผยแพร่") รอแอดมินกด "จัดการส่งข้อมูล" เพื่อจัดเข้าตำแหน่งใหม่ตามวันที่/ชั่วโมง/ชั้น/ห้องล่าสุด</div>
       <br>
       <button class="btn small" id="btnSaveEditPhoto" type="button">อัปโหลด/เปลี่ยนรูป</button>
@@ -1502,6 +1548,246 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       return String(str || '').replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
     }
     function escapeJs(str) { return String(str || '').replace(/'/g, "\\'"); }
+    // ===================================================================
+    // กล้องในแอป + ครอบภาพ (ใช้ร่วมกันทุกจุดที่เพิ่มรูป)
+    //   ถ่ายรูปในแอป → ครอบ → ใช้รูป   |   เลือกไฟล์จากเครื่อง → ครอบ → ใช้รูป
+    // ถ้าเปิดกล้องในแอปไม่ได้ (ไม่อนุญาต/ไม่รองรับ) มีปุ่มเปิดกล้องของเครื่องให้แทน แล้วเข้าหน้าครอบเหมือนกัน
+    // ===================================================================
+    const CAM = { stream: null, facing: 'environment', seq: 0, onDone: null, onCancel: null, source: '', file: null };
+    // x,y,w,h เป็นสัดส่วน 0-1 ของภาพ (หมุนจอ/ย่อขยายหน้าต่างแล้วกรอบยังอยู่ที่เดิมของภาพ)
+    const CROP = { ratio: '3:4', x: 0, y: 0, w: 1, h: 1, rotated: false, drag: null };
+    const CROP_SRC_MAX = 2400, CROP_OUT_MAX = 1600, CROP_PAD = 24;
+    function camEl_(id) { return document.getElementById(id); }
+    function camVis_(ids, on) { ids.forEach(function (id) { camEl_(id).style.display = on ? '' : 'none'; }); }
+    function pickedFile_(input) {
+      if (input._camFile) return input._camFile;
+      return (input.files && input.files.length) ? input.files[0] : null;
+    }
+    function camStop_() {
+      CAM.seq++;                                            // ยกเลิกการเปิดกล้องที่ยังค้างอยู่ด้วย
+      if (CAM.stream) { CAM.stream.getTracks().forEach(function (t) { t.stop(); }); CAM.stream = null; }
+      camEl_('camVideo').srcObject = null;
+    }
+    function camOpenOverlay_() { camEl_('camOverlay').style.display = 'flex'; document.body.style.overflow = 'hidden'; }
+    function camClose_() {
+      camStop_();
+      camEl_('camOverlay').style.display = 'none';
+      document.body.style.overflow = '';
+      const c = camEl_('cropCanvas'); c.width = c.height = 1;   // คืนหน่วยความจำ
+      CROP.drag = null;
+    }
+    function camShowLive_() {
+      camEl_('camMsg').textContent = '';
+      camVis_(['cropCanvas', 'cropBox', 'cropTools', 'camRetake', 'camUse', 'camNative'], false);
+      camVis_(['camVideo', 'camSnap', 'camSwitch'], true);
+    }
+    async function camStart_() {
+      camStop_();
+      const seq = CAM.seq, snap = camEl_('camSnap'), sw = camEl_('camSwitch');
+      camShowLive_();
+      snap.disabled = true; sw.disabled = true;             // กันกดถ่ายระหว่างเปิด/สลับกล้อง
+      camEl_('camMsg').textContent = 'กำลังเปิดกล้อง...';
+      let stream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: CAM.facing }, width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: false });
+      } catch (e) {
+        if (seq !== CAM.seq) return;
+        camVis_(['camSnap', 'camSwitch'], false); camVis_(['camNative'], true);
+        camEl_('camMsg').textContent = (e.name === 'NotAllowedError')
+          ? 'ยังไม่ได้อนุญาตให้ใช้กล้อง — อนุญาตกล้องของเว็บนี้ในการตั้งค่าเบราว์เซอร์ หรือกด "เปิดกล้องของเครื่อง"'
+          : 'เปิดกล้องในแอปไม่ได้ — กด "เปิดกล้องของเครื่อง" แทน';
+        return;
+      }
+      if (seq !== CAM.seq) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }  // กดยกเลิกไปแล้ว: ปิดกล้องทันที
+      CAM.stream = stream;
+      const v = camEl_('camVideo');
+      v.srcObject = stream;
+      try { await v.play(); } catch (e) { /* บางเครื่องเล่นเองอยู่แล้ว */ }
+      if (seq !== CAM.seq) return;
+      camEl_('camMsg').textContent = '';
+      snap.disabled = false; sw.disabled = false;
+    }
+    /** เปิดกล้องของเครื่องผ่าน input (ต้องเรียกจากการกดปุ่มโดยตรง ไม่เช่นนั้น iPhone จะไม่เปิดให้) */
+    function camNative_() {
+      const inp = document.createElement('input');
+      inp.type = 'file'; inp.accept = 'image/*'; inp.setAttribute('capture', CAM.facing);
+      inp.style.display = 'none';
+      inp.addEventListener('change', function () {
+        const f = inp.files && inp.files[0]; inp.remove();
+        if (f) { camStop_(); cropFromFile_(f, 'native'); }
+      });
+      document.body.appendChild(inp);
+      inp.click();
+    }
+    function openCamera_(onDone) {
+      CAM.onDone = onDone; CAM.onCancel = null; CAM.file = null;
+      if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { camNative_(); return; }
+      camOpenOverlay_();
+      camStart_();
+    }
+    camEl_('camCancel').addEventListener('click', function () { const cb = CAM.onCancel; camClose_(); if (cb) cb(); });
+    camEl_('camNative').addEventListener('click', camNative_);
+    camEl_('camSwitch').addEventListener('click', function () {
+      CAM.facing = (CAM.facing === 'environment') ? 'user' : 'environment';
+      camStart_();
+    });
+    camEl_('camSnap').addEventListener('click', function () {
+      const v = camEl_('camVideo');
+      if (this.disabled || !v.videoWidth || !CAM.stream) return;
+      CAM.file = null;
+      cropLoad_(v, v.videoWidth, v.videoHeight, 'camera');
+    });
+    camEl_('camRetake').addEventListener('click', function () {
+      if (CAM.source === 'native') { camNative_(); return; }
+      const live = CAM.stream && CAM.stream.getVideoTracks().some(function (t) { return t.readyState === 'live'; });
+      if (live) { camShowLive_(); camEl_('camVideo').play().catch(function () {}); } else camStart_();
+    });
+
+    // ---- ครอบภาพ ----
+    function cropFromFile_(file, source) {
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        CAM.file = file; camOpenOverlay_();
+        cropLoad_(img, img.naturalWidth, img.naturalHeight, source);
+        URL.revokeObjectURL(url);
+      };
+      img.onerror = function () {                           // ชนิดไฟล์ที่เบราว์เซอร์เปิดไม่ได้ (เช่น HEIC บนคอม): ใช้ไฟล์เดิม
+        URL.revokeObjectURL(url);
+        const cb = CAM.onDone; camClose_(); if (cb) cb(file, 'raw');
+      };
+      img.src = url;
+    }
+    function cropLoad_(src, w, h, source) {
+      const k = Math.min(1, CROP_SRC_MAX / Math.max(w, h)), c = camEl_('cropCanvas');
+      c.width = Math.round(w * k); c.height = Math.round(h * k);
+      const g = c.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+      g.drawImage(src, 0, 0, c.width, c.height);
+      CAM.source = source; CROP.rotated = false;
+      camEl_('camMsg').textContent = '';
+      camVis_(['camVideo', 'camSnap', 'camSwitch', 'camNative'], false);
+      camVis_(['cropCanvas', 'cropBox', 'cropTools', 'camUse'], true);
+      camVis_(['camRetake'], source !== 'file');
+      cropSetRatio_(CROP.ratio);
+    }
+    function cropAspect_() { return CROP.ratio === '3:4' ? 3 / 4 : (CROP.ratio === '1:1' ? 1 : 0); }  // 0 = ไม่ล็อกสัดส่วน
+    function cropSetRatio_(r) {
+      CROP.ratio = r;
+      document.querySelectorAll('.crop-opt[data-ratio]').forEach(function (b) { b.classList.toggle('active', b.dataset.ratio === r); });
+      const c = camEl_('cropCanvas'), a = cropAspect_();
+      let w = 1, h = 1;
+      if (a) {                                              // กรอบใหญ่ที่สุดที่พอดีภาพ วางกลางภาพ
+        const pw = Math.min(c.width, c.height * a);
+        w = pw / c.width; h = (pw / a) / c.height;
+      } else if (r === 'free') { w = h = 0.9; }
+      CROP.w = w; CROP.h = h; CROP.x = (1 - w) / 2; CROP.y = (1 - h) / 2;
+      cropLayout_();
+    }
+    function cropLayout_() {
+      const c = camEl_('cropCanvas'), st = camEl_('camStage'), b = camEl_('cropBox');
+      if (c.style.display === 'none' || !st.clientWidth) return;
+      const k = Math.min((st.clientWidth - CROP_PAD * 2) / c.width, (st.clientHeight - CROP_PAD * 2) / c.height);
+      const w = c.width * k, h = c.height * k, l = (st.clientWidth - w) / 2, t = (st.clientHeight - h) / 2;
+      c.style.width = w + 'px'; c.style.height = h + 'px'; c.style.left = l + 'px'; c.style.top = t + 'px';
+      b.style.left = (l + CROP.x * w) + 'px'; b.style.top = (t + CROP.y * h) + 'px';
+      b.style.width = (CROP.w * w) + 'px'; b.style.height = (CROP.h * h) + 'px';
+    }
+    document.querySelectorAll('.crop-opt[data-ratio]').forEach(function (b) {
+      b.addEventListener('click', function () { cropSetRatio_(b.dataset.ratio); });
+    });
+    camEl_('cropRotate').addEventListener('click', function () {
+      const c = camEl_('cropCanvas'), t = document.createElement('canvas');
+      t.width = c.width; t.height = c.height; t.getContext('2d').drawImage(c, 0, 0);
+      c.width = t.height; c.height = t.width;
+      const g = c.getContext('2d');
+      g.translate(c.width, 0); g.rotate(Math.PI / 2); g.drawImage(t, 0, 0);
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      CROP.rotated = true;
+      cropSetRatio_(CROP.ratio);
+    });
+    (function () {
+      const box = camEl_('cropBox');
+      box.addEventListener('pointerdown', function (e) {
+        if (CROP.drag) return;                              // นิ้วที่สองไม่รบกวน
+        e.preventDefault();
+        const hd = e.target.getAttribute('data-h') || 'move';
+        if (hd !== 'move' && CROP.ratio === 'full') cropSetRatioKeep_('free');
+        CROP.drag = { id: e.pointerId, h: hd, sx: e.clientX, sy: e.clientY, x: CROP.x, y: CROP.y, w: CROP.w, hh: CROP.h };
+        try { box.setPointerCapture(e.pointerId); } catch (x) { /* ไม่รองรับ */ }
+      });
+      box.addEventListener('pointermove', function (e) {
+        const d = CROP.drag; if (!d || d.id !== e.pointerId) return;
+        const c = camEl_('cropCanvas'), W = parseFloat(c.style.width), H = parseFloat(c.style.height);
+        const dx = (e.clientX - d.sx) / W, dy = (e.clientY - d.sy) / H;
+        if (d.h === 'move') {
+          CROP.x = Math.min(Math.max(0, d.x + dx), 1 - d.w); CROP.y = Math.min(Math.max(0, d.y + dy), 1 - d.hh);
+        } else {
+          const west = d.h.indexOf('w') >= 0, north = d.h.indexOf('n') >= 0;
+          const maxW = west ? d.x + d.w : 1 - d.x, maxH = north ? d.y + d.hh : 1 - d.y;     // มุมตรงข้ามอยู่กับที่
+          const minW = Math.min(48 / W, maxW), minH = Math.min(48 / H, maxH);
+          let nw = d.w + (west ? -dx : dx), nh = d.hh + (north ? -dy : dy);
+          const a = cropAspect_();
+          if (a) {
+            const q = W / (a * H);                          // h = w * q (หน่วยสัดส่วนของภาพ)
+            nw = Math.max(nw, nh / q);
+            nw = Math.min(Math.max(nw, minW, minH / q), maxW, maxH / q); nh = nw * q;
+          } else { nw = Math.min(Math.max(nw, minW), maxW); nh = Math.min(Math.max(nh, minH), maxH); }
+          CROP.x = west ? d.x + d.w - nw : d.x; CROP.y = north ? d.y + d.hh - nh : d.y; CROP.w = nw; CROP.h = nh;
+        }
+        cropLayout_();
+      });
+      function end(e) { if (CROP.drag && CROP.drag.id === e.pointerId) CROP.drag = null; }
+      box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+      function cropSetRatioKeep_(r) {
+        CROP.ratio = r;
+        document.querySelectorAll('.crop-opt[data-ratio]').forEach(function (b) { b.classList.toggle('active', b.dataset.ratio === r); });
+      }
+    })();
+    window.addEventListener('resize', cropLayout_);
+    if (window.ResizeObserver) new ResizeObserver(cropLayout_).observe(camEl_('camStage'));
+
+    camEl_('camUse').addEventListener('click', function () {
+      const btn = this, cb = CAM.onDone, orig = CAM.file;
+      // เลือกไฟล์แล้วใช้ "ภาพเต็ม" โดยไม่หมุน = ส่งไฟล์เดิม ไม่ลดคุณภาพ
+      if (orig && CROP.ratio === 'full' && !CROP.rotated) { camClose_(); if (cb) cb(orig); return; }
+      const c = camEl_('cropCanvas');
+      const sw = Math.max(1, Math.round(CROP.w * c.width)), sh = Math.max(1, Math.round(CROP.h * c.height));
+      const k = Math.min(1, CROP_OUT_MAX / Math.max(sw, sh)), out = document.createElement('canvas');
+      out.width = Math.max(1, Math.round(sw * k)); out.height = Math.max(1, Math.round(sh * k));
+      out.getContext('2d').drawImage(c, Math.round(CROP.x * c.width), Math.round(CROP.y * c.height), sw, sh, 0, 0, out.width, out.height);
+      btn.disabled = true;
+      out.toBlob(function (blob) {
+        btn.disabled = false;
+        if (!blob) { camEl_('camMsg').textContent = 'ครอบภาพไม่สำเร็จ กรุณาลองใหม่'; return; }
+        const name = (orig ? String(orig.name || 'photo').replace(/\.[^.]+$/, '') : 'camera_' + Date.now()) + '.jpg';
+        let file;
+        try { file = new File([blob], name, { type: 'image/jpeg' }); }
+        catch (e) { file = blob; file.name = name; }
+        camClose_();
+        if (cb) cb(file);
+      }, 'image/jpeg', 0.92);
+    });
+
+    function clearPicked_(input, picked) { input.value = ''; input._camFile = null; if (picked) picked.textContent = ''; }
+    /** ต่อปุ่ม "ถ่ายรูป" + หน้าครอบภาพ เข้ากับช่องเลือกไฟล์: ได้รูปแล้วใช้กับปุ่มอัปโหลดเดิมได้ทันที */
+    function wirePhotoInput_(btn, input, picked, previewId, uploadLabel) {
+      if (!btn || !input) return;
+      function done(file, raw) {
+        input.value = ''; input._camFile = file;
+        if (picked) picked.innerHTML = (raw ? '✅ เลือกรูปแล้ว (ไฟล์ชนิดนี้ครอบภาพไม่ได้ จะใช้ภาพเต็ม)' : '✅ รูปพร้อมแล้ว') + ' — กด <b>"' + uploadLabel + '"</b> เพื่อบันทึก';
+        const pv = previewId && document.getElementById(previewId);
+        if (pv && !raw) pv.outerHTML = '<img class="photo-preview" id="' + previewId + '" src="' + URL.createObjectURL(file) + '">';
+      }
+      input.addEventListener('change', function () {
+        const f = input.files && input.files[0];
+        if (!f) return;
+        input._camFile = null; if (picked) picked.textContent = '';
+        CAM.onDone = done; CAM.onCancel = function () { clearPicked_(input, picked); };
+        cropFromFile_(f, 'file');
+      });
+      btn.addEventListener('click', function () { openCamera_(done); });
+    }
+
     function fileToBase64(file, cb, onError) {
       const reader = new FileReader();
       let settled = false;
@@ -1759,17 +2045,22 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
             ? '<img class="thumb" style="width:60px;height:60px;margin-bottom:6px;" src="' + val.url + '">'
             : '<div class="hint">ไฟล์ปัจจุบัน: ' + escapeHtml(val.fileName || '') + '</div>';
         }
-        html += '<input type="file" class="cfFileInput" data-field="' + f.id + '" data-student="' + studentId + '">' +
+        html += (f.type === 'image' ? '<button class="btn small cfCamBtn" type="button">📷 ถ่ายรูป</button> ' : '') +
+          '<input type="file" class="cfFileInput"' + (f.type === 'image' ? ' accept="image/*"' : '') + ' data-field="' + f.id + '" data-student="' + studentId + '">' +
           ' <button class="btn small" type="button" onclick="uploadCustomFile(\'' + studentId + '\',\'' + f.id + '\', this)">อัปโหลด</button>' +
-          '<span class="cfFileStatus" data-field="' + f.id + '"></span></div>';
+          '<span class="cfFileStatus" data-field="' + f.id + '"></span><div class="hint cfPicked"></div></div>';
       });
       container.innerHTML = html;
+      container.querySelectorAll('.cfCamBtn').forEach(function (b) {
+        const w = b.parentElement;
+        wirePhotoInput_(b, w.querySelector('.cfFileInput'), w.querySelector('.cfPicked'), null, 'อัปโหลด');
+      });
     }
 
     function uploadCustomFile(studentId, fieldId, btnEl) {
       const input = document.querySelector('.cfFileInput[data-field="' + fieldId + '"][data-student="' + studentId + '"]');
-      if (!input.files.length) { alert('กรุณาเลือกไฟล์ก่อน'); return; }
-      const file = input.files[0];
+      const file = pickedFile_(input);
+      if (!file) { alert('กรุณาถ่ายรูปหรือเลือกไฟล์ก่อน'); return; }
       btnEl.disabled = true; btnEl.textContent = 'กำลังอัปโหลด...';
       fileToBase64(file, function (base64) {
         google.script.run
@@ -2165,7 +2456,10 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         (s.photoUrl ? '<img class="photo-preview" id="photoDetailPreview" src="' + s.photoUrl + '">' : '<div class="photo-preview" id="photoDetailPreview"></div>') +
         '<p class="hint">ชื่อไฟล์ที่ใช้อยู่ตอนนี้: ' + escapeHtml(s.photoFile || '(ยังไม่มีรูป)') + '</p>' +
         '<p class="hint">สถานะ: ' + statusBadge(s) + '</p>' +
-        '<input type="file" id="photoDetailFile" accept="image/*">' +
+        '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">' +
+          '<button class="btn small" type="button" id="btnPhotoDetailCamera">📷 ถ่ายรูป</button>' +
+          '<input type="file" id="photoDetailFile" accept="image/*" style="flex:1 1 160px;min-width:0;">' +
+        '</div><div id="photoDetailPicked" class="hint"></div>' +
         '<br><br><button class="btn" id="btnPhotoDetailUpload">อัปโหลด/เปลี่ยนรูป</button>' +
         '<div id="photoDetailMsg"></div>';
 
@@ -2179,16 +2473,18 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         openEditWithData(s);
       });
 
+      wirePhotoInput_(camEl_('btnPhotoDetailCamera'), camEl_('photoDetailFile'), camEl_('photoDetailPicked'), 'photoDetailPreview', 'อัปโหลด/เปลี่ยนรูป');
       document.getElementById('btnPhotoDetailUpload').addEventListener('click', function () {
         const fileInput = document.getElementById('photoDetailFile');
-        if (!fileInput.files.length) { showMsg('photoDetailMsg', 'กรุณาเลือกไฟล์รูปก่อน', 'error'); return; }
-        const file = fileInput.files[0];
+        const file = pickedFile_(fileInput);
+        if (!file) { showMsg('photoDetailMsg', 'กรุณาถ่ายรูปหรือเลือกไฟล์รูปก่อน', 'error'); return; }
         const btn = document.getElementById('btnPhotoDetailUpload');
         btn.disabled = true; btn.textContent = 'กำลังอัปโหลด...';
         fileToBase64(file, function (base64) {
           google.script.run
             .withSuccessHandler(function (res) {
               btn.disabled = false; btn.textContent = 'อัปโหลด/เปลี่ยนรูป';
+              clearPicked_(fileInput, camEl_('photoDetailPicked'));
               showMsg('photoDetailMsg', 'อัปโหลดสำเร็จ (รอเผยแพร่) ชื่อไฟล์: ' + res.fileName, 'success');
               document.getElementById('photoDetailPreview').outerHTML = '<img class="photo-preview" id="photoDetailPreview" src="' + res.photoUrl + '">';
               // อัปเดต cache ทีละรายการ ไม่ต้อง refresh ทั้งหน้า
@@ -2289,6 +2585,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     }
 
     function openEditWithData(s) {
+      clearPicked_(camEl_('editPhotoFile'), camEl_('editPhotoPicked'));   // ห้ามมีรูปของนักเรียนคนก่อนค้าง
       const id = s.id;
       currentEditId = id;
       document.getElementById('editStudentLabel').textContent = s.activeCode;
@@ -2297,7 +2594,6 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       document.getElementById('editPhotoPreviewWrap').innerHTML =
         (s.photoUrl ? '<img class="photo-preview" id="editPhotoPreview" src="' + s.photoUrl + '">' : '<div class="photo-preview" id="editPhotoPreview"></div>') +
         '<p class="hint">สถานะรูป: ' + statusBadge(s) + '</p>';
-      document.getElementById('editPhotoFile').value = '';
       if (ROLE === 'admin') {
         document.getElementById('editTempIdWrap').style.display = 'block';
         document.getElementById('editTempId').value = s.tempId;
@@ -2315,17 +2611,19 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       openEditWithData(s);
     }
 
+    wirePhotoInput_(camEl_('btnEditCamera'), camEl_('editPhotoFile'), camEl_('editPhotoPicked'), 'editPhotoPreview', 'อัปโหลด/เปลี่ยนรูป');
     document.getElementById('btnSaveEditPhoto').addEventListener('click', function () {
       const fileInput = document.getElementById('editPhotoFile');
-      if (!fileInput.files.length) { showMsg('editMsg', 'กรุณาเลือกไฟล์รูปก่อน', 'error'); return; }
+      const file = pickedFile_(fileInput);
+      if (!file) { showMsg('editMsg', 'กรุณาถ่ายรูปหรือเลือกไฟล์รูปก่อน', 'error'); return; }
       if (!currentEditId) return;
-      const file = fileInput.files[0];
       const btn = document.getElementById('btnSaveEditPhoto');
       btn.disabled = true; btn.textContent = 'กำลังอัปโหลด...';
       fileToBase64(file, function (base64) {
         google.script.run
           .withSuccessHandler(function (res) {
             btn.disabled = false; btn.textContent = 'อัปโหลด/เปลี่ยนรูป';
+            clearPicked_(fileInput, camEl_('editPhotoPicked'));
             showMsg('editMsg', 'อัปโหลดสำเร็จ (รอเผยแพร่) ชื่อไฟล์: ' + res.fileName, 'success');
             document.getElementById('editPhotoPreview').outerHTML =
               '<img class="photo-preview" id="editPhotoPreview" src="' + res.photoUrl + '">';
