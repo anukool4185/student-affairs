@@ -399,7 +399,7 @@
 <meta name="apple-mobile-web-app-title" content="DATA-STC.SCHOOL">
 <meta name="application-name" content="DATA-STC.SCHOOL">
 <script>
-var APP_VERSION='1.5.1', APP_VERSION_DATE='29/12/2569';
+var APP_VERSION='1.5.2', APP_VERSION_DATE='29/12/2569';
 document.addEventListener('DOMContentLoaded',function(){
   var t='เวอร์ชัน '+APP_VERSION+' ('+APP_VERSION_DATE+')';
   document.querySelectorAll('.app-version').forEach(function(e){e.textContent=t;});
@@ -491,6 +491,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
             <input id="tlUser" autocomplete="off" placeholder="พิมพ์อย่างน้อย 2 ตัวอักษร">
             <div id="tlResults" class="pick-list"></div>
             <div id="tlSecret" style="display:none;margin-top:10px;">
+              <button class="btn full" type="button" id="btnTlScan" style="display:none;margin-bottom:10px;">👆 สแกนลายนิ้วมือ</button>
               <label>Password</label>
               <div style="display:flex;gap:6px;">
                 <input id="tlPhone" type="password" inputmode="numeric" maxlength="12" autocomplete="off" style="flex:1;min-width:0;">
@@ -756,7 +757,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         <div id="trDoneText"></div>
         <button type="button" class="fp-pad" id="btnFpCreate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 9.5a7.2 7.2 0 0 1 14 2.3c0 2.400-.2 4.500-.7 6.200"/><path d="M4.500 15c.4-1.300.5-2.300.5-3.500"/><path d="M8 19.500c.8-2.200 1.100-4.600 1.100-7.300a2.900 2.900 0 0 1 5.800 0c0 3-.3 5.700-1.100 8.300"/><path d="M12 12.200c0 3.200-.4 6-1.300 8.800"/><path d="M8 4.800A8.500 8.500 0 0 1 16.500 5"/></svg><span>ตั้งลายนิ้วมือ</span></button>
         <p style="font-size:14px;margin:8px 0;">ใช้ลายนิ้วมือ (หรือใบหน้า) แทนการพิมพ์ user และรหัสผ่าน</p>
-        <p class="hint" style="text-align:left;">🔒 ระบบ<b>ไม่จัดเก็บลายนิ้วมือของท่าน</b> แต่อ้างอิงจากลายนิ้วมือที่ท่านใช้สแกนเข้าโทรศัพท์เครื่องนี้ โทรศัพท์เป็นผู้ตรวจและแจ้งระบบแค่ว่า "ผ่าน" หรือ "ไม่ผ่าน"</p>
+        <p class="hint" style="text-align:left;">💡 สแกนติดบ้างไม่ติดบ้าง? เพิ่มนิ้วเดิมหลายมุมได้ใน "การตั้งค่า > ลายนิ้วมือ" ของโทรศัพท์<br>🔒 ระบบ<b>ไม่จัดเก็บลายนิ้วมือของท่าน</b> แต่อ้างอิงจากลายนิ้วมือที่ท่านใช้สแกนเข้าโทรศัพท์เครื่องนี้ โทรศัพท์เป็นผู้ตรวจและแจ้งระบบแค่ว่า "ผ่าน" หรือ "ไม่ผ่าน"</p>
         <button class="btn secondary full" type="button" id="btnFpSkip">ไม่ใช้ลายนิ้วมือ / กลับหน้าเข้าระบบ</button>
       </div>
     </div>
@@ -2041,7 +2042,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       el_('credUserLabel').textContent = st ? 'รหัสนักเรียน (จริง/ชั่วคราว)' : 'ชื่อผู้ใช้';
       el_('credPassLabel').textContent = st ? 'เบอร์โทรนักเรียน (ใช้เป็นรหัสผ่าน)' : 'รหัสผ่าน';
       store_('sps_mode', mode);
-      if (mode === 'teacher') { el_('fpHint').textContent = myKeys_().length ? 'ลายนิ้วมือ/ใบหน้าที่ใช้ปลดล็อกเครื่องนี้' : 'เครื่องนี้ยังไม่ได้ตั้งลายนิ้วมือ แตะแล้วเข้าด้วย password ได้'; prepChallenge_(); }
+      if (mode === 'teacher') { el_('fpHint').textContent = myKeys_().length ? 'แตะแล้วสแกนนิ้วที่ใช้ปลดล็อกโทรศัพท์เครื่องนี้' : 'แตะเพื่อเปิดหน้าสแกนของโทรศัพท์'; prepChallenge_(); }
     }
     document.querySelectorAll('.mode-head').forEach(function (b) {
       b.addEventListener('click', function () { const m = b.parentElement; openMode_(m.classList.contains('open') ? '' : m.dataset.mode); });
@@ -2054,7 +2055,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     function fpSupported_() { return !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create); }
     let fpChallenge = null;   // เตรียมไว้ล่วงหน้า: iPhone ต้องเปิดหน้าสแกนทันทีที่แตะ จะรอเซิร์ฟเวอร์ก่อนไม่ได้
     function prepChallenge_() {
-      if (!fpSupported_() || !myKeys_().length) return Promise.resolve();
+      if (!fpSupported_() || (!myKeys_().length && !isIos_())) return Promise.resolve();
       if (fpChallenge && Date.now() - fpChallenge.at < 480000) return Promise.resolve();
       return callApi('getPasskeyChallenge', []).then(function (r) { fpChallenge = { c: r.challenge, at: Date.now() }; }).catch(function () {});
     }
@@ -2065,53 +2066,94 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     }
     el_('btnShowTeacherPhone').addEventListener('click', function () { showTeacherPhone_(''); });
     el_('btnShowOldTeacher').addEventListener('click', function () { document.querySelector('.mode[data-mode="teacher"] .cred-slot').style.display = ''; el_('loginUsername').focus(); });
+    function fpMsg_(id, text, type) { el_(id).innerHTML = '<div class="msg ' + (type === undefined ? 'error' : type) + '">' + escapeHtml(text) + '</div>'; }   // ค้างไว้ให้อ่าน/ถ่ายภาพหน้าจอได้
+    function inAppBrowser_() { return /\bLine\/|FBAN|FBAV|Instagram|; wv\)/i.test(navigator.userAgent); }
+    /** เหตุผลที่เครื่องนี้สแกนไม่ได้ ('' = ได้) */
+    async function fpBlocked_() {
+      if (inAppBrowser_()) return 'เปิดจากใน LINE/Facebook สแกนลายนิ้วมือไม่ได้ กรุณาเปิดลิงก์นี้ใน Chrome หรือ Safari';
+      if (!window.isSecureContext) return 'ต้องเปิดผ่านลิงก์ https จึงจะสแกนลายนิ้วมือได้';
+      if (!fpSupported_()) return 'เบราว์เซอร์นี้ไม่รองรับการสแกนลายนิ้วมือ กรุณาใช้ Chrome หรือ Safari รุ่นล่าสุด';
+      return '';
+    }
+    async function fpHasScreenLock_() { try { return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(); } catch (e) { return true; } }
+    const FP_NO_LOCK = 'โทรศัพท์เครื่องนี้ยังไม่ได้ตั้งลายนิ้วมือ/ใบหน้า/ล็อกหน้าจอ กรุณาตั้งใน "การตั้งค่า" ของโทรศัพท์ก่อน แล้วลองใหม่';
+    function saveKeys_(add) { store_('sps_keys', JSON.stringify(myKeys_().filter(function (x) { return add.indexOf(x) === -1; }).concat(add).slice(-10))); }
+    /** เปิดหน้าสแกนของโทรศัพท์ทันที แล้วส่งผลให้เซิร์ฟเวอร์ตรวจ — ids ว่าง = ให้โทรศัพท์เลือกกุญแจของเว็บนี้เอง */
+    async function fpScan_(ids, ch) {
+      const pk = { challenge: unb64u_(ch), userVerification: 'required', timeout: 90000 };
+      if (ids.length) pk.allowCredentials = ids.map(function (id) { return { type: 'public-key', id: unb64u_(id), transports: ['internal'] }; });
+      const c = await navigator.credentials.get({ publicKey: pk });
+      fpMsg_('teacherLoginMsg', 'สแกนผ่านแล้ว กำลังเข้าสู่ระบบ...', 'success');
+      try {
+        const res = await callApi('passkeyLogin', [{ id: c.id, clientDataJSON: b64u_(c.response.clientDataJSON), authenticatorData: b64u_(c.response.authenticatorData), signature: b64u_(c.response.signature) }]);
+        saveKeys_([c.id]);
+        return res;
+      } catch (e) {
+        if (/ไม่พบลายนิ้วมือของเครื่องนี้/.test(e.message)) store_('sps_keys', JSON.stringify(myKeys_().filter(function (x) { return x !== c.id; })));   // กุญแจเก่าที่ถูกลบแล้ว
+        throw e;
+      }
+    }
+    async function fpLoginWith_(btn, ids, ch, cancelText) {
+      btn.disabled = true;
+      try { const res = await fpScan_(ids, ch); resetTeacherLogin_(); enterApp_(res); }
+      catch (e) {
+        if (!e.name || e.name === 'Error') { if (!/รอแอดมินอนุมัติ|ถูกระงับ/.test(e.message)) showTeacherPhone_(''); fpMsg_('teacherLoginMsg', e.message); }
+        else {
+          showTeacherPhone_('');
+          fpMsg_('teacherLoginMsg', e.name === 'NotAllowedError' ? ((await fpHasScreenLock_()) ? cancelText : FP_NO_LOCK) : 'สแกนไม่สำเร็จ (' + e.name + ') กรุณาลองใหม่ หรือเข้าด้วย password');
+        }
+      }
+      btn.disabled = false;
+    }
     el_('btnFpLogin').addEventListener('click', async function () {
       const btn = this, keys = myKeys_();
       el_('teacherLoginMsg').innerHTML = '';
-      if (!fpSupported_()) { showTeacherPhone_('เครื่องหรือเบราว์เซอร์นี้ใช้ลายนิ้วมือไม่ได้ กรุณาพิมพ์ชื่อเพื่อเข้าด้วย password'); return; }
-      if (!keys.length) { showTeacherPhone_('เครื่องนี้ยังไม่ได้ตั้งลายนิ้วมือ กรุณาพิมพ์ชื่อเพื่อเข้าด้วย password (เข้าแล้วตั้งลายนิ้วมือได้)'); return; }
+      const why = await fpBlocked_();
+      if (why) { showTeacherPhone_(''); fpMsg_('teacherLoginMsg', why); return; }
+      // Android/คอม ที่แอปยังไม่รู้จักเครื่องนี้: ต้องเลือกชื่อก่อน จึงรู้ว่าจะให้โทรศัพท์สแกนด้วยกุญแจของใคร
+      // iPhone: ให้ระบบของ iPhone หากุญแจของเว็บนี้เองได้เลย (Safari กับแอปบนหน้าจอโฮมจำข้อมูลแยกกัน)
+      if (!keys.length && !isIos_()) { showTeacherPhone_(''); fpMsg_('teacherLoginMsg', 'พิมพ์และเลือกชื่อของท่านก่อน แล้วกดปุ่มสแกนลายนิ้วมือ', ''); return; }
       btn.disabled = true;
-      try {
-        await prepChallenge_();
-        if (!fpChallenge) throw new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาลองใหม่');
-        const ch = fpChallenge.c; fpChallenge = null;
-        const c = await navigator.credentials.get({ publicKey: {
-          challenge: unb64u_(ch), userVerification: 'required', timeout: 60000,
-          allowCredentials: keys.map(function (id) { return { type: 'public-key', id: unb64u_(id), transports: ['internal'] }; })
-        } });
-        showMsg('teacherLoginMsg', 'กำลังเข้าสู่ระบบ...', '');
-        const res = await callApi('passkeyLogin', [{ id: c.id, clientDataJSON: b64u_(c.response.clientDataJSON), authenticatorData: b64u_(c.response.authenticatorData), signature: b64u_(c.response.signature) }]);
-        el_('teacherLoginMsg').innerHTML = '';
-        enterApp_(res);
-      } catch (e) {
-        if (e.name === 'NotAllowedError' || e.name === 'AbortError' || e.name === 'InvalidStateError') showTeacherPhone_('ไม่ได้ยืนยันลายนิ้วมือ แตะแป้นอีกครั้ง หรือเข้าด้วย password');
-        else if (/รอแอดมินอนุมัติ|ถูกระงับ/.test(e.message)) showMsg('teacherLoginMsg', e.message, 'error');
-        else { showTeacherPhone_(''); showMsg('teacherLoginMsg', e.message, 'error'); }
-        prepChallenge_();
-      }
+      await prepChallenge_();
       btn.disabled = false;
+      if (!fpChallenge) { fpMsg_('teacherLoginMsg', 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาลองใหม่'); return; }
+      const ch = fpChallenge.c; fpChallenge = null;
+      await fpLoginWith_(btn, keys, ch, 'ยังไม่ได้สแกน แตะแป้นอีกครั้ง หรือพิมพ์ชื่อเพื่อเข้าด้วย password');
+      if (!TOKEN) prepChallenge_();
     });
+    /** กุญแจสาธารณะจากผลการตั้งลายนิ้วมือ — เบราว์เซอร์รุ่นเก่าไม่มี getPublicKey จึงอ่านจากข้อมูลดิบ (ES256) */
+    function publicKeyOf_(r) {
+      if (r.getPublicKey) { const k = r.getPublicKey(); if (k) return { spki: k, alg: r.getPublicKeyAlgorithm() }; }
+      const a = new Uint8Array(r.attestationObject), sig = [0xa5, 1, 2, 3, 0x26, 0x20, 1, 0x21, 0x58, 0x20];
+      for (let i = 0; i + 77 <= a.length; i++) {
+        if (!sig.every(function (b, k) { return a[i + k] === b; })) continue;
+        const pre = [0x30, 0x59, 0x30, 0x13, 6, 7, 0x2a, 0x86, 0x48, 0xce, 0x3d, 2, 1, 6, 8, 0x2a, 0x86, 0x48, 0xce, 0x3d, 3, 1, 7, 3, 0x42, 0, 4];
+        return { spki: Uint8Array.from(pre.concat(Array.from(a.slice(i + 10, i + 42)), Array.from(a.slice(i + 45, i + 77)))), alg: -7 };
+      }
+      return null;
+    }
     /** ตั้งลายนิ้วมือของเครื่องนี้ (auth = ticket หลังสมัคร หรือ TOKEN) */
     async function createPasskey_(auth, opt) {
-      if (!fpSupported_()) throw new Error('เครื่องหรือเบราว์เซอร์นี้ใช้ลายนิ้วมือไม่ได้');
+      const why = await fpBlocked_(); if (why) throw new Error(why);
       let c;
       try {
         c = await navigator.credentials.create({ publicKey: {
-          challenge: unb64u_(opt.challenge), rp: { name: 'DATA-STC.SCHOOL' }, timeout: 60000, attestation: 'none',
+          challenge: unb64u_(opt.challenge), rp: { name: 'DATA-STC.SCHOOL' }, timeout: 90000, attestation: 'none',
           user: { id: new TextEncoder().encode(opt.userId), name: opt.name, displayName: opt.name },
           pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
           excludeCredentials: (opt.exclude || []).map(function (id) { return { type: 'public-key', id: unb64u_(id) }; }),
-          authenticatorSelection: { authenticatorAttachment: 'platform', residentKey: 'preferred', userVerification: 'required' }
+          authenticatorSelection: { authenticatorAttachment: 'platform', residentKey: 'discouraged', requireResidentKey: false, userVerification: 'required' }
         } });
       } catch (e) {
-        if (e.name === 'InvalidStateError') throw new Error('เครื่องนี้ตั้งลายนิ้วมือไว้แล้ว');
-        if (e.name === 'NotAllowedError') throw new Error('ยังไม่ได้ตั้งลายนิ้วมือ (ยกเลิก หรือเครื่องนี้ยังไม่ได้ตั้งล็อกหน้าจอด้วยลายนิ้วมือ/ใบหน้า)');
-        throw new Error('ตั้งลายนิ้วมือไม่สำเร็จ: ' + e.message);
+        if (e.name === 'InvalidStateError') { saveKeys_(opt.exclude || []); return; }   // เครื่องนี้ตั้งไว้แล้ว แต่แอปจำไม่ได้ → จำใหม่ ใช้ได้เลย
+        if (e.name === 'NotAllowedError' || e.name === 'NotSupportedError') throw new Error((await fpHasScreenLock_()) ? 'ยังไม่ได้สแกน กรุณาแตะแป้นแล้วสแกนนิ้วเมื่อหน้าต่างของโทรศัพท์ขึ้นมา' : FP_NO_LOCK);
+        throw new Error('ตั้งลายนิ้วมือไม่สำเร็จ (' + e.name + ') ' + e.message);
       }
-      if (!c.response.getPublicKey) throw new Error('เบราว์เซอร์รุ่นนี้เก่าเกินไป กรุณาอัปเดตก่อนตั้งลายนิ้วมือ');
+      const pub = publicKeyOf_(c.response);
+      if (!pub) throw new Error('เบราว์เซอร์รุ่นนี้เก่าเกินไป กรุณาอัปเดตก่อนตั้งลายนิ้วมือ');
       const ua = navigator.userAgent, dev = /iPhone|iPad/.test(ua) ? 'iPhone/iPad' : (/Android/.test(ua) ? 'Android' : (/Windows/.test(ua) ? 'Windows' : (/Mac/.test(ua) ? 'Mac' : 'อุปกรณ์อื่น')));
-      await callApi('passkeySave', [auth, { id: c.id, clientDataJSON: b64u_(c.response.clientDataJSON), publicKey: b64u_(c.response.getPublicKey()), alg: c.response.getPublicKeyAlgorithm(), device: dev }]);
-      store_('sps_keys', JSON.stringify(myKeys_().filter(function (x) { return x !== c.id; }).concat(c.id).slice(-5)));
+      await callApi('passkeySave', [auth, { id: c.id, clientDataJSON: b64u_(c.response.clientDataJSON), publicKey: b64u_(pub.spki), alg: pub.alg, device: dev }]);
+      saveKeys_([c.id]);
     }
 
     // ---- ช่องใส่เลขบัตรทีละตัว: ใส่แล้วเลื่อนไปช่องถัดไปเอง ลบถอยกลับได้ วางทั้งชุดได้ ----
@@ -2175,9 +2217,10 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     }
 
     // ---- ครูเข้าด้วย User / Password: ค้นชื่อ → เลือก → password → ยืนยันเลขบัตร 4 ตัวสุดท้าย ----
+    let tlKeys = null;
     let tlPicked = null, tlTimer = null, tlSeq = 0;
     function resetTeacherLogin_() {
-      tlPicked = null; tlSeq++;
+      tlPicked = null; tlKeys = null; tlSeq++;
       closeDigits_();
       ['tlUser', 'tlPhone'].forEach(function (id) { el_(id).value = ''; });
       ['tlResults', 'teacherLoginMsg'].forEach(function (id) { el_(id).innerHTML = ''; });
@@ -2202,12 +2245,26 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
             see.addEventListener('click', function () { seePassword_(t.id, t.name); });
             b.addEventListener('click', function () {
               tlSeq++; tlPicked = t; el_('tlUser').value = t.name; box.innerHTML = ''; el_('teacherLoginMsg').innerHTML = '';
-              el_('tlSecret').style.display = ''; el_('tlPhone').focus();
+              el_('tlSecret').style.display = ''; el_('btnTlScan').style.display = 'none'; tlKeys = null;
+              const only = function () { el_('tlPhone').focus(); };
+              if (!fpSupported_() || inAppBrowser_()) { only(); return; }
+              callApi('getTeacherPasskeys', [t.id]).then(function (k) {
+                if (tlPicked !== t) return;
+                if (!k.ids.length) { only(); return; }
+                tlKeys = { ids: k.ids, c: k.challenge, at: Date.now() }; el_('btnTlScan').style.display = '';
+              }).catch(only);
             });
             row.appendChild(b); row.appendChild(see); box.appendChild(row);
           });
         }).catch(function (e) { if (seq === tlSeq) box.innerHTML = '<div class="msg error">' + escapeHtml(e.message) + '</div>'; });
       }, 350);
+    });
+    el_('btnTlScan').addEventListener('click', async function () {
+      const t = tlPicked; if (!t) return;
+      if (!tlKeys || !tlKeys.c || Date.now() - tlKeys.at > 480000) { const k = await callApi('getTeacherPasskeys', [t.id]).catch(function () { return null; }); if (!k) { fpMsg_('teacherLoginMsg', 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาลองใหม่'); return; } tlKeys = { ids: k.ids, c: k.challenge, at: Date.now() }; }
+      const ch = tlKeys.c; tlKeys.c = null;
+      await fpLoginWith_(this, tlKeys.ids, ch, 'ยังไม่ได้สแกน หรือลายนิ้วมือที่ตั้งไว้เป็นของโทรศัพท์เครื่องอื่น ถ้าเปลี่ยนเครื่อง ให้เข้าด้วย password แล้วตั้งลายนิ้วมือเครื่องนี้');
+      if (!TOKEN && tlPicked === t && tlKeys) callApi('getTeacherPasskeys', [t.id]).then(function (k) { if (tlPicked === t) tlKeys = { ids: k.ids, c: k.challenge, at: Date.now() }; }).catch(function () {});
     });
     el_('btnTlSeePw').addEventListener('click', function () { if (tlPicked) seePassword_(tlPicked.id, tlPicked.name); });
     el_('btnTeacherPhoneLogin').addEventListener('click', function () {
@@ -2243,6 +2300,15 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       el_('teacherRegModal').classList.add('active');
     }
     function closeTeacherForm_() { el_('teacherRegModal').classList.remove('active'); }
+    /** ครูเข้าด้วย password บนเครื่องที่ยังไม่ได้ตั้งลายนิ้วมือ → เปิดหน้าตั้งลายนิ้วมือให้เลย (ถามครั้งเดียวต่อเครื่อง) */
+    function openFingerSetup_(opt) {
+      store_('sps_fp_asked', '1');
+      trReg = { ticket: TOKEN, loggedIn: true, passkey: opt };
+      el_('trTitle').textContent = 'ตั้งลายนิ้วมือเครื่องนี้'; el_('trMsg').innerHTML = ''; el_('trDoneText').innerHTML = '<p class="hint">แตะแป้น แล้วสแกนนิ้วเมื่อหน้าต่างของโทรศัพท์ขึ้นมา</p>';
+      el_('trForm').style.display = 'none'; el_('trFinger').style.display = ''; el_('btnFpCreate').style.display = '';
+      el_('btnFpSkip').textContent = 'ไว้ทีหลัง';
+      el_('teacherRegModal').classList.add('active');
+    }
     el_('btnOpenTeacherReg').addEventListener('click', function () { openTeacherForm_(null); });
     el_('btnCloseTeacherReg').addEventListener('click', closeTeacherForm_);
     el_('btnFpSkip').addEventListener('click', closeTeacherForm_);
@@ -2259,7 +2325,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         trReg = r; el_('trMsg').innerHTML = '';
         el_('trForm').style.display = 'none'; el_('trFinger').style.display = '';
         el_('trDoneText').innerHTML = '<div class="msg success">ลงทะเบียนแล้ว: ' + escapeHtml(r.name) + (r.approved ? '' : '<br>รอแอดมินอนุมัติก่อนจึงเข้าใช้งานได้ ระหว่างนี้ตั้งลายนิ้วมือไว้ได้เลย') + '</div>';
-        el_('btnFpCreate').style.display = fpSupported_() ? '' : 'none';
+        el_('btnFpCreate').style.display = ''; el_('btnFpSkip').textContent = 'ไม่ใช้ลายนิ้วมือ / กลับหน้าเข้าระบบ';
+        fpBlocked_().then(function (w) { if (w) fpMsg_('trMsg', w); });
       }).catch(function (e) { showMsg('trMsg', e.message, 'error'); })
         .then(function () { btn.disabled = false; btn.textContent = label; });
     });
@@ -2269,10 +2336,13 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         if (!trReg.passkey) trReg.passkey = await callApi('getPasskeyCreateOptions', [trReg.ticket]);
         const opt = trReg.passkey; trReg.passkey = null;
         await createPasskey_(trReg.ticket, opt);
-        closeTeacherForm_(); openMode_('teacher');
-        showMsg('teacherLoginMsg', 'ตั้งลายนิ้วมือแล้ว' + (trReg.approved ? ' แตะแป้นด้านล่างเพื่อเข้าระบบ' : ' เมื่อแอดมินอนุมัติแล้ว แตะแป้นด้านล่างเพื่อเข้าระบบ'), 'success');
+        const inApp = trReg.loggedIn;
+        closeTeacherForm_();
+        if (inApp) { TPROFILE = null; await loadTeacherProfile(); offerPasskey_(); showMsg('mcMsg', 'ตั้งลายนิ้วมือแล้ว ครั้งหน้าแตะแป้นแล้วสแกนนิ้วเข้าได้เลย', 'success'); btn.disabled = false; return; }
+        openMode_('teacher');
+        fpMsg_('teacherLoginMsg', 'ตั้งลายนิ้วมือแล้ว' + (trReg.approved ? ' แตะแป้นด้านล่างเพื่อเข้าระบบ' : ' เมื่อแอดมินอนุมัติแล้ว แตะแป้นด้านล่างเพื่อเข้าระบบ'), 'success');
       } catch (e) {
-        showMsg('trMsg', e.message, 'error');
+        fpMsg_('trMsg', e.message);
         callApi('getPasskeyCreateOptions', [trReg.ticket]).then(function (o) { trReg.passkey = o; }).catch(function () {});
       }
       btn.disabled = false;
@@ -3181,6 +3251,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       if (!fpSupported_()) return;
       const show = function (p) {
         if (!p || deviceHasKey_(p)) return;
+        if (!store_('sps_fp_asked') && !document.querySelector('.modal-overlay.active')) callApi('getPasskeyCreateOptions', [TOKEN]).then(function (o) { if (TOKEN && !document.querySelector('.modal-overlay.active')) openFingerSetup_(o); }).catch(function () {});
         box.innerHTML = 'ครั้งหน้าเข้าระบบด้วยลายนิ้วมือได้ <button class="btn small" type="button" onclick="addPasskeyHere_(\'mcMsg\', this)">👆 ตั้งเลย</button>'; box.style.display = '';
       };
       if (TPROFILE) show(TPROFILE); else loadTeacherProfile().then(show);
@@ -3193,7 +3264,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         await createPasskey_(TOKEN, o);
         await loadTeacherProfile(); offerPasskey_();
         showMsg(msgId, 'ตั้งลายนิ้วมือแล้ว ครั้งหน้าแตะแป้นลายนิ้วมือเข้าได้เลย (ระบบไม่เก็บลายนิ้วมือของท่าน)', 'success');
-      } catch (e) { showMsg(msgId, e.message, 'error'); prepCreate_(TPROFILE); }
+      } catch (e) { fpMsg_(msgId, e.message); prepCreate_(TPROFILE); }
       btn.disabled = false;
     }
     function removePasskey_(id, btn) {
