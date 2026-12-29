@@ -83,6 +83,39 @@
     .cfi.saved { background: #fef9c3; border-color: #facc15; }
     .cfi { transition: opacity .6s ease, max-height .6s ease, margin .6s ease, padding .6s ease; }
     .cfi.fade { opacity: 0; max-height: 0 !important; margin: 0; padding-top: 0; padding-bottom: 0; overflow: hidden; }
+    body:not(.app-on) #mobileBottomNav { display: none !important; }   /* หน้าเข้าระบบไม่มีเมนูล่าง */
+    /* หน้าเข้าระบบแบบแยกโหมด */
+    .login-card { max-width: 420px; padding: 22px 16px; }
+    .mode { border-radius: 14px; margin-bottom: 10px; overflow: hidden; border: 2px solid var(--mc); background: #fff; }
+    .mode[data-mode="student"] { --mc: #0284c7; --mg: linear-gradient(120deg, #0369a1, #0891b2); --mb: #f0f9ff; }
+    .mode[data-mode="teacher"] { --mc: #15803d; --mg: linear-gradient(120deg, #166534, #15803d); --mb: #f0fdf4; }
+    .mode[data-mode="admin"] { --mc: #7c3aed; --mg: linear-gradient(120deg, #6d28d9, #a21caf); --mb: #faf5ff; }
+    .mode[data-mode="company"] { --mc: #c2410c; --mg: linear-gradient(120deg, #9a3412, #c2410c); --mb: #fff7ed; }
+    .mode-head { display: flex; align-items: center; gap: 12px; width: 100%; border: 0; cursor: pointer; padding: 13px 14px; color: #fff; background: var(--mg); font-family: inherit; text-align: left; }
+    .mode-head .mi { font-size: 26px; line-height: 1; }
+    .mode-head b { display: block; font-size: 16px; }
+    .mode-head small { display: block; font-size: 12px; color: #fff; }
+    .mode-head .ar { margin-left: auto; transition: transform .2s; }
+    .mode.open .mode-head .ar { transform: rotate(180deg); }
+    .mode-body { display: none; padding: 14px; background: var(--mb); }
+    .mode.open .mode-body { display: block; }
+    .mode button.btn:not(.secondary) { background: var(--mc); }
+    .mode .bell-row { padding: 8px 10px; background: var(--mb); }
+    .fp-pad { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 132px; height: 132px; margin: 4px auto 8px; border-radius: 50%; border: 3px solid #15803d; background: #fff; color: #15803d; cursor: pointer; font-family: inherit; font-size: 12px; font-weight: 700; box-shadow: 0 0 0 8px #dcfce7; }
+    .fp-pad svg { width: 62px; height: 62px; }
+    .fp-pad:disabled { opacity: .55; }
+    .pick-list button { display: block; width: 100%; text-align: left; padding: 10px 12px; margin-top: 6px; border: 1px solid #86efac; border-radius: 8px; background: #fff; font-family: inherit; font-size: 15px; cursor: pointer; }
+    .link-btn { background: none; border: 0; color: #166534; text-decoration: underline; font-family: inherit; font-size: 13px; cursor: pointer; padding: 6px; }
+    .src-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+    .src-grid button { border: 1px solid var(--border); border-radius: 8px; background: #fff; padding: 4px; cursor: pointer; font-family: inherit; min-width: 0; }
+    .src-grid img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 6px; background: #e2e8f0; display: block; }
+    .src-grid span { display: block; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 3px; }
+    #updateBar { position: fixed; top: 0; left: 0; right: 0; z-index: 99999; background: #1e3a8a; color: #fff; display: flex; align-items: center; gap: 8px; padding: calc(8px + env(safe-area-inset-top)) 10px 8px; font-size: 13px; }
+    #updateBar span { flex: 1 1 0; min-width: 0; }
+    #updateBar button { flex: 0 0 auto; border: 0; border-radius: 6px; padding: 7px 10px; font-family: inherit; font-weight: 700; cursor: pointer; background: #fff; color: #1e3a8a; }
+    #updateBar button.later { background: transparent; color: #fff; border: 1px solid #93c5fd; }
+    .t-row { border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; }
+    .t-row .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
     #camOverlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 100001; background: #000; flex-direction: column; }
     #camStage { flex: 1 1 auto; min-height: 0; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
     #camVideo { max-width: 100%; max-height: 100%; }
@@ -357,7 +390,7 @@
 <meta name="apple-mobile-web-app-title" content="DATA-STC.SCHOOL">
 <meta name="application-name" content="DATA-STC.SCHOOL">
 <script>
-var APP_VERSION='1.4.0', APP_VERSION_DATE='29/12/2569';
+var APP_VERSION='1.5.0', APP_VERSION_DATE='29/12/2569';
 document.addEventListener('DOMContentLoaded',function(){
   var t='เวอร์ชัน '+APP_VERSION+' ('+APP_VERSION_DATE+')';
   document.querySelectorAll('.app-version').forEach(function(e){e.textContent=t;});
@@ -373,13 +406,29 @@ if('serviceWorker' in navigator){
   var hadCtrl=!!navigator.serviceWorker.controller, reloading=false;
   navigator.serviceWorker.addEventListener('controllerchange',function(){
     if(!hadCtrl){hadCtrl=true;return;}
-    if(reloading)return; reloading=true;
-    var d=document.createElement('div');
-    d.textContent='🔄 มีการอัปเดตระบบ กำลังโหลดเวอร์ชันใหม่...';
-    d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#1e5eff;color:#fff;text-align:center;padding:10px;font-size:14px;';
-    document.body.appendChild(d);
-    setTimeout(function(){location.reload();},1500);
+    showUpdateBar();
   });
+  // ล็อกอินอยู่ หรือกำลังกรอกอะไรค้าง → แจ้งเฉยๆ ปิดแล้วทำงานต่อได้ (เปิดแอปครั้งหน้าได้เวอร์ชันใหม่เอง)
+  // เพิ่งเปิดแอปยังไม่ได้ทำอะไร → แจ้งแล้วอัปเดตให้ทันที
+  function showUpdateBar(){
+    if(reloading)return;
+    var busy=false;
+    try{busy=!!sessionStorage.getItem('sps_token');}catch(e){}
+    if(document.querySelector('.modal-overlay.active'))busy=true;
+    document.querySelectorAll('#loginScreen input').forEach(function(i){if(i.value)busy=true;});
+    var d=document.getElementById('updateBar');if(d)d.remove();
+    d=document.createElement('div');d.id='updateBar';d.setAttribute('role','status');
+    if(!busy){
+      reloading=true;d.innerHTML='<span>🔄 มีการอัปเดตระบบ กำลังโหลดเวอร์ชันใหม่...</span>';
+      document.body.appendChild(d);setTimeout(function(){location.reload();},1500);return;
+    }
+    d.innerHTML='<span>🔄 มีการอัปเดตระบบ ปิดเพื่อทำงานต่อได้ แล้วจะอัปเดตเมื่อเปิดแอปครั้งหน้า</span><button type="button">อัปเดตเลย</button><button type="button" class="later">ปิด</button>';
+    var b=d.querySelectorAll('button');
+    b[0].onclick=function(){reloading=true;location.reload();};
+    b[1].onclick=function(){d.remove();};
+    document.body.appendChild(d);
+  }
+  window.showUpdateBar=showUpdateBar;
   window.addEventListener('load',function(){
     navigator.serviceWorker.register('sw.js').then(function(reg){
       function chk(){try{reg.update();}catch(e){}}
@@ -397,11 +446,6 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 
   <!-- ============ LOGIN SCREEN ============ -->
   <div id="loginScreen">
-    <div class="bell-row" id="publicBellRow" style="display:none;">
-      <span class="bell-pill" title="ข้อมูลใหม่/แก้ไขใหม่">🔔 <span id="bellNewData" class="bell-count zero">0</span></span>
-      <span class="bell-pill" title="รูปใหม่ที่รอเผยแพร่">🖼️ <span id="bellNewPhotos" class="bell-count zero">0</span></span>
-      <span class="bell-pill" title="ข้อความ/คำขอใหม่">💬 <span id="bellNewMessages" class="bell-count zero">0</span></span>
-    </div>
     <div id="loginContentRow">
     <div class="announcement-block" id="announcementBlock" style="display:none;">
       <h2>📢 ประกาศ</h2>
@@ -409,20 +453,61 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     </div>
     <div class="login-card">
       <h1>ระบบจัดเก็บข้อมูลและรูปภาพนักเรียน</h1>
-      <p class="sub">กรุณาเข้าสู่ระบบเพื่อใช้งาน</p>
-      <div id="loginMsg"></div>
-      <label>ชื่อผู้ใช้</label>
-      <input id="loginUsername" placeholder="username" autocomplete="username">
-      <br><br>
-      <label>รหัสผ่าน</label>
-      <input id="loginPassword" type="password" placeholder="password" autocomplete="current-password">
-      <br><br>
-      <button class="btn full" id="btnLogin">เข้าสู่ระบบ</button>
-      <p class="hint" style="text-align:center;margin-top:14px;">
-        นักเรียน: ใช้รหัสนักเรียน (จริง/ชั่วคราว) เป็นชื่อผู้ใช้ และเบอร์โทรเป็นรหัสผ่าน
-      </p>
-      <div class="divider"></div>
-      <button class="btn secondary full" id="btnOpenPublicRegister">📝 ลงทะเบียนนักเรียน</button>
+      <p class="sub" style="margin-bottom:14px;">เลือกโหมดของคุณเพื่อเข้าสู่ระบบ</p>
+      <div id="credForm" style="display:none;">
+        <div id="loginMsg"></div>
+        <label id="credUserLabel">ชื่อผู้ใช้</label>
+        <input id="loginUsername" autocomplete="username">
+        <label id="credPassLabel" style="margin-top:8px;">รหัสผ่าน</label>
+        <input id="loginPassword" type="password" autocomplete="current-password">
+        <button class="btn full" id="btnLogin" style="margin-top:12px;">เข้าสู่ระบบ</button>
+      </div>
+      <div class="mode" data-mode="student">
+        <button type="button" class="mode-head" aria-expanded="false"><span class="mi">🎓</span><span><b>โหมดนักเรียน</b><small>ดูข้อมูลตนเอง / ลงทะเบียนใหม่</small></span><span class="ar">▼</span></button>
+        <div class="mode-body">
+          <div class="cred-slot"></div>
+          <div class="divider"></div>
+          <button class="btn secondary full" id="btnOpenPublicRegister">📝 ลงทะเบียนนักเรียน</button>
+        </div>
+      </div>
+      <div class="mode" data-mode="teacher">
+        <button type="button" class="mode-head" aria-expanded="false"><span class="mi">👩‍🏫</span><span><b>โหมดครูที่ปรึกษา</b><small>จัดการข้อมูลและรูปนักเรียนในห้อง</small></span><span class="ar">▼</span></button>
+        <div class="mode-body">
+          <div id="teacherLoginMsg"></div>
+          <button type="button" class="fp-pad" id="btnFpLogin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 9.5a7.2 7.2 0 0 1 14 2.3c0 2.400-.2 4.500-.7 6.200"/><path d="M4.500 15c.4-1.300.5-2.300.5-3.500"/><path d="M8 19.500c.8-2.200 1.100-4.600 1.100-7.300a2.900 2.900 0 0 1 5.800 0c0 3-.3 5.700-1.100 8.300"/><path d="M12 12.200c0 3.200-.4 6-1.300 8.800"/><path d="M8 4.800A8.500 8.500 0 0 1 16.500 5"/></svg><span>แตะเพื่อสแกน</span></button>
+          <p class="hint" id="fpHint" style="text-align:center;margin:0 0 6px;"></p>
+          <div style="text-align:center;"><button type="button" class="link-btn" id="btnShowTeacherPhone">ไม่ใช้ลายนิ้วมือ: เข้าด้วยเบอร์โทร</button></div>
+          <div id="teacherPhoneBox" style="display:none;">
+            <label>User: พิมพ์ชื่อหรือนามสกุล</label>
+            <input id="tlUser" autocomplete="off" placeholder="พิมพ์อย่างน้อย 2 ตัวอักษร">
+            <div id="tlResults" class="pick-list"></div>
+            <div id="tlSecret" style="display:none;margin-top:10px;">
+              <label>เบอร์โทรของครู</label>
+              <input id="tlPhone" type="tel" inputmode="numeric" maxlength="12" autocomplete="off">
+              <label style="margin-top:8px;">เลขบัตรประชาชน 8 ตัวสุดท้าย</label>
+              <input id="tlId8" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
+              <button class="btn full" type="button" id="btnTeacherPhoneLogin" style="margin-top:12px;">เข้าสู่ระบบ</button>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <button class="btn secondary full" type="button" id="btnOpenTeacherReg">📝 ลงทะเบียนเป็นครูที่ปรึกษา</button>
+          <div style="text-align:center;margin-top:6px;"><button type="button" class="link-btn" id="btnShowOldTeacher">มีบัญชีแบบเดิม (เช่น M61)</button></div>
+          <div class="cred-slot" style="display:none;"></div>
+        </div>
+      </div>
+      <div class="mode" data-mode="admin">
+        <button type="button" class="mode-head" aria-expanded="false"><span class="mi">🛡️</span><span><b>โหมดแอดมิน</b><small>ผู้ดูแลระบบ</small></span><span class="ar">▼</span></button>
+          <div class="bell-row" id="publicBellRow" style="display:none;">
+      <span class="bell-pill" title="ข้อมูลใหม่/แก้ไขใหม่">🔔 <span id="bellNewData" class="bell-count zero">0</span></span>
+      <span class="bell-pill" title="รูปใหม่ที่รอเผยแพร่">🖼️ <span id="bellNewPhotos" class="bell-count zero">0</span></span>
+      <span class="bell-pill" title="ข้อความ/คำขอใหม่">💬 <span id="bellNewMessages" class="bell-count zero">0</span></span>
+    </div>
+        <div class="mode-body"><div class="cred-slot"></div></div>
+      </div>
+      <div class="mode" data-mode="company">
+        <button type="button" class="mode-head" aria-expanded="false"><span class="mi">🏢</span><span><b>โหมด Company</b><small>บริษัทดาวน์โหลดข้อมูลและรูป</small></span><span class="ar">▼</span></button>
+        <div class="mode-body"><div class="cred-slot"></div></div>
+      </div>
       <div class="login-links" style="display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:13px;">
         <a href="#" id="lnkShowQr" style="color:var(--primary);text-decoration:none;">📱 สแกนคิวอาร์โค้ดเพื่อติดตั้งแอป</a>
         <a href="#" id="lnkInstallApp" style="color:var(--primary);text-decoration:none;">⬇️ ติดตั้งแอป</a>
@@ -573,6 +658,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       <label>เปลี่ยนรูปภาพ</label>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
         <button class="btn small" type="button" id="btnEditCamera">📷 ถ่ายรูป</button>
+        <button class="btn small" type="button" id="btnEditSource">🗂 เลือกจากโฟลเดอร์</button>
         <input type="file" id="editPhotoFile" accept="image/*" style="flex:1 1 160px;min-width:0;">
       </div>
       <div id="editPhotoPicked" class="hint"></div>
@@ -626,6 +712,61 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       <div class="hint">ถ้ารูปเผยแพร่ไปแล้ว การย้ายห้องจะทำให้สถานะกลับเป็น "รอเผยแพร่" และจะถูกจัดเข้าตำแหน่งใหม่ตอนแอดมินกด "จัดการส่งข้อมูล" รอบถัดไป</div>
       <br>
       <button class="btn" id="btnConfirmMove">ยืนยันการย้ายห้อง</button>
+    </div>
+  </div>
+
+  <!-- ============ POPUP: ลงทะเบียนครูที่ปรึกษา / แอดมินแก้ไขข้อมูลครู ============ -->
+  <div class="modal-overlay" id="teacherRegModal">
+    <div class="modal-box" style="max-width:460px;">
+      <button class="modal-close" id="btnCloseTeacherReg" type="button" title="ปิด">✕</button>
+      <h2 id="trTitle">ลงทะเบียนครูที่ปรึกษา</h2>
+      <div id="trMsg"></div>
+      <div id="trForm">
+        <div class="row-one">
+          <div><label>คำนำหน้า *</label><select id="trPrefix"><option value="">เลือก</option><option>นาย</option><option>นาง</option><option>นางสาว</option><option>ว่าที่ร้อยตรี</option><option>ว่าที่ร้อยตรีหญิง</option><option>ดร.</option><option>ผศ.</option><option>ผศ.ดร.</option><option value="__other">อื่นๆ (พิมพ์เอง)</option></select></div>
+          <div id="trPrefixOtherWrap" style="display:none;"><label>ระบุคำนำหน้า *</label><input id="trPrefixOther" maxlength="30"></div>
+        </div>
+        <div class="row-one">
+          <div><label>ชื่อ *</label><input id="trFirst" maxlength="60"></div>
+          <div><label>นามสกุล *</label><input id="trLast" maxlength="60"></div>
+        </div>
+        <div class="row-one">
+          <div><label>เบอร์โทร *</label><input id="trPhone" type="tel" inputmode="numeric" maxlength="12"></div>
+          <div><label id="trId8Label">เลขบัตร ปชช. 8 ตัวท้าย *</label><input id="trId8" inputmode="numeric" maxlength="8" autocomplete="off"></div>
+        </div>
+        <div class="row-one">
+          <div><label>ชั้นที่ปรึกษา *</label><select id="trGrade"></select></div>
+          <div><label>ห้อง *</label><select id="trRoom"></select></div>
+        </div>
+        <p class="hint" id="trNote">เลขบัตร 8 ตัวท้ายใช้ยืนยันตัวตนตอนเข้าระบบโดยไม่ใช้ลายนิ้วมือ ระบบเก็บแบบเข้ารหัส และแสดงให้เห็นแค่ xxxx-xxxx-1234</p>
+        <button class="btn full" type="button" id="btnSubmitTeacherReg">ลงทะเบียน</button>
+      </div>
+      <div id="trFinger" style="display:none;text-align:center;">
+        <div id="trDoneText"></div>
+        <button type="button" class="fp-pad" id="btnFpCreate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 9.5a7.2 7.2 0 0 1 14 2.3c0 2.400-.2 4.500-.7 6.200"/><path d="M4.500 15c.4-1.300.5-2.300.5-3.500"/><path d="M8 19.500c.8-2.200 1.100-4.600 1.100-7.300a2.900 2.900 0 0 1 5.800 0c0 3-.3 5.700-1.100 8.300"/><path d="M12 12.200c0 3.200-.4 6-1.300 8.800"/><path d="M8 4.800A8.500 8.500 0 0 1 16.500 5"/></svg><span>ตั้งลายนิ้วมือ</span></button>
+        <p style="font-size:14px;margin:8px 0;">ใช้ลายนิ้วมือ (หรือใบหน้า) แทนการพิมพ์ user และรหัสผ่าน</p>
+        <p class="hint" style="text-align:left;">🔒 ระบบ<b>ไม่จัดเก็บลายนิ้วมือของท่าน</b> แต่อ้างอิงจากลายนิ้วมือที่ท่านใช้สแกนเข้าโทรศัพท์เครื่องนี้ โทรศัพท์เป็นผู้ตรวจและแจ้งระบบแค่ว่า "ผ่าน" หรือ "ไม่ผ่าน"</p>
+        <button class="btn secondary full" type="button" id="btnFpSkip">ไม่ใช้ลายนิ้วมือ / กลับหน้าเข้าระบบ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ POPUP: เลือกรูปจากโฟลเดอร์ "รูปนักเรียนใหม่" ============ -->
+  <div class="modal-overlay" id="srcModal">
+    <div class="modal-box" style="max-width:640px;">
+      <button class="modal-close" id="btnCloseSrc" type="button" title="ปิด">✕</button>
+      <h2>เลือกรูปจากโฟลเดอร์</h2>
+      <p class="hint" id="srcPath" style="margin-top:0;"></p>
+      <div id="srcMsg"></div>
+      <div id="srcList"></div>
+      <div id="srcConfirm" style="display:none;text-align:center;">
+        <img id="srcBig" alt="" style="max-width:100%;max-height:46vh;border-radius:10px;background:#e2e8f0;">
+        <p style="margin:10px 0;">ใช้รูปนี้ให้ <b id="srcWho"></b><br>ชื่อรูปจะเปลี่ยนเป็น <b id="srcNewName"></b> <span class="hint" id="srcCodeKind"></span></p>
+        <div class="row-one">
+          <div><button class="btn secondary full" type="button" id="btnSrcBack">เลือกรูปอื่น</button></div>
+          <div><button class="btn full" type="button" id="btnSrcUse">✓ ยืนยัน</button></div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -740,6 +881,20 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       </section>
 
       <!-- ============ TAB: จัดการรูปภาพ (admin / teacher เห็นแค่ห้องตัวเอง) ============ -->
+      <section class="panel" id="panel-myClass">
+        <div class="card">
+          <h2 id="mcTitle">นักเรียนในที่ปรึกษา</h2>
+          <div id="mcFpOffer" style="display:none;" class="msg"></div>
+          <div class="hint" id="mcStats"></div>
+          <div class="filter-row" style="margin-top:6px;">
+            <div class="fq"><input id="mcQuery" placeholder="ค้นหาชื่อ/รหัส" aria-label="ค้นหา"></div>
+            <div class="fb"><button class="btn small" type="button" id="btnMcZip">⬇️ รูปทั้งห้อง</button></div>
+          </div>
+          <div id="mcMsg"></div>
+          <div id="mcList" class="fit-box" style="margin-top:8px;"></div>
+        </div>
+      </section>
+
       <section class="panel" id="panel-photos">
         <div class="card">
           <h2>จัดการรูปภาพนักเรียน</h2>
@@ -863,6 +1018,12 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 
       <!-- ============ TAB: จัดการข้อความ (admin) ============ -->
       <section class="panel" id="panel-messages">
+        <div class="card">
+          <h2>ครูที่ปรึกษา</h2>
+          <label style="display:flex;align-items:center;gap:6px;font-size:13px;"><input type="checkbox" id="tcAuto" style="width:auto;"> อนุมัติอัตโนมัติ (ครูสมัครแล้วเห็นข้อมูลนักเรียนได้ทันที)</label>
+          <div id="tcMsg"></div>
+          <div id="tcList" style="margin-top:10px;"></div>
+        </div>
         <div class="card">
           <h2>ยังไม่ได้จัดการ</h2>
           <div id="requestsMsg" style="margin-top:10px;"></div>
@@ -1026,7 +1187,12 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 
       <!-- ============ TAB: บัญชีของฉัน (admin/teacher/company) ============ -->
       <section class="panel" id="panel-account">
-        <div class="card">
+        <div class="card" id="teacherProfileCard" style="display:none;">
+          <h2>ข้อมูลครูที่ปรึกษา</h2>
+          <div id="tpMsg"></div>
+          <div id="tpBody"></div>
+        </div>
+        <div class="card" id="pwCard">
           <h2>เปลี่ยนรหัสผ่านของฉัน</h2>
           <div id="pwMsg"></div>
           <div class="grid">
@@ -1173,6 +1339,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     let currentEditId = null;
     let editingFieldId = null;
     let formFields = [];
+    let MYCLASS = [];
+    let LOGIN_MODE = '';
 
     const FIELD_TYPE_LABELS = {
       text: 'ข้อความทั่วไป', number: 'ตัวเลข', phone: 'เบอร์โทรศัพท์', link: 'ลิงก์ (URL)',
@@ -1180,16 +1348,19 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     };
 
     const TAB_LABELS = {
+      myClass: 'นักเรียนในที่ปรึกษา',
       formbuilder: 'จัดการฟอร์มข้อมูล', announcements: 'จัดการประชาสัมพันธ์', register: 'ลงทะเบียนนักเรียน', photos: 'จัดการรูปภาพ', dataManage: 'จัดการข้อมูล',
       messages: 'จัดการข้อความ', myRequests: 'ส่งคำขอถึงแอดมิน', publish: 'การจัดส่งข้อมูล',
       student: 'ข้อมูลของฉัน', studentMessage: 'ส่งข้อความถึงแอดมิน', company: 'ดาวน์โหลดข้อมูล', account: 'บัญชีของฉัน'
     };
     const TAB_ICONS = {
+      myClass: '👥',
       formbuilder: '📋', announcements: '📢', register: '➕', photos: '🖼️',
       dataManage: '📊', messages: '💬', myRequests: '📝', publish: '📤',
       student: '👤', studentMessage: '✉️', company: '🏢', account: '⚙️'
     };
     const TAB_SHORT = {
+      myClass: 'ห้องของฉัน',
       formbuilder: 'ฟอร์ม', announcements: 'ประกาศ', register: 'ลงทะเบียน', photos: 'รูปภาพ',
       dataManage: 'ข้อมูล', messages: 'ข้อความ', myRequests: 'คำขอ', publish: 'ส่งข้อมูล',
       student: 'ของฉัน', studentMessage: 'ส่งข้อความ', company: 'ดาวน์โหลด', account: 'บัญชี'
@@ -1207,7 +1378,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     }
     const ROLE_TABS = {
       admin: ['formbuilder', 'announcements', 'register', 'photos', 'dataManage', 'messages', 'publish', 'account'],
-      teacher: ['register', 'photos', 'dataManage', 'myRequests', 'account'],
+      teacher: ['myClass', 'register', 'photos', 'dataManage', 'myRequests', 'account'],
       student: ['student', 'studentMessage'],
       company: ['company', 'account']
     };
@@ -1481,7 +1652,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     function showMsg(elId, text, type) {
       const el = document.getElementById(elId);
       el.innerHTML = '<div class="msg ' + type + '">' + escapeHtml(text) + '</div>';
-      setTimeout(function () { el.innerHTML = ''; }, 5000);
+      clearTimeout(el._msgT); el._msgT = setTimeout(function () { el.innerHTML = ''; }, 5000);   // ข้อความเก่าไม่ไปลบข้อความใหม่
     }
     function statusBadge(s) {
       if (s.photoStatus === 'published') return '<span class="badge status-published">เผยแพร่แล้ว</span>';
@@ -1821,6 +1992,204 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     document.getElementById('btnLogin').addEventListener('click', doLogin);
     document.getElementById('loginPassword').addEventListener('keydown', function (e) { if (e.key === 'Enter') doLogin(); });
 
+    function enterApp_(res) {
+      TOKEN = res.token; ROLE = res.role; DISPLAY_NAME = res.displayName; MY_ID = res.studentId;
+      sessionStorage.setItem('sps_token', TOKEN);
+      sessionStorage.setItem('sps_role', ROLE);
+      sessionStorage.setItem('sps_name', DISPLAY_NAME);
+      if (MY_ID) sessionStorage.setItem('sps_id', MY_ID);
+      document.getElementById('loginMsg').innerHTML = '';
+      showApp();
+    }
+
+    // ---- หน้าเข้าระบบแยกโหมด: ฟอร์ม user/รหัสผ่านมีชุดเดียว ย้ายไปอยู่ในโหมดที่เปิด ----
+    const el_ = function (id) { return document.getElementById(id); };
+    function store_(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { /* โหมดส่วนตัว */ } return null; }
+    function openMode_(mode) {
+      LOGIN_MODE = mode;
+      document.querySelectorAll('.mode').forEach(function (m) {
+        const on = m.dataset.mode === mode;
+        m.classList.toggle('open', on); m.querySelector('.mode-head').setAttribute('aria-expanded', on);
+        if (on) { m.querySelector('.cred-slot').appendChild(el_('credForm')); el_('credForm').style.display = ''; }
+      });
+      if (!mode) return;
+      el_('loginMsg').innerHTML = '';
+      const st = mode === 'student';
+      el_('credUserLabel').textContent = st ? 'รหัสนักเรียน (จริง/ชั่วคราว)' : 'ชื่อผู้ใช้';
+      el_('credPassLabel').textContent = st ? 'เบอร์โทรนักเรียน (ใช้เป็นรหัสผ่าน)' : 'รหัสผ่าน';
+      store_('sps_mode', mode);
+      if (mode === 'teacher') { el_('fpHint').textContent = myKeys_().length ? 'ลายนิ้วมือ/ใบหน้าที่ใช้ปลดล็อกเครื่องนี้' : 'เครื่องนี้ยังไม่ได้ตั้งลายนิ้วมือ แตะแล้วเข้าด้วยเบอร์โทรได้'; prepChallenge_(); }
+    }
+    document.querySelectorAll('.mode-head').forEach(function (b) {
+      b.addEventListener('click', function () { const m = b.parentElement; openMode_(m.classList.contains('open') ? '' : m.dataset.mode); });
+    });
+
+    // ---- ลายนิ้วมือ (WebAuthn): เครื่องเป็นผู้ตรวจนิ้ว ระบบได้รับแค่ลายเซ็นดิจิทัล ----
+    function myKeys_() { try { return JSON.parse(store_('sps_keys') || '[]'); } catch (e) { return []; } }
+    function b64u_(buf) { let s = ''; new Uint8Array(buf).forEach(function (b) { s += String.fromCharCode(b); }); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+    function unb64u_(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
+    function fpSupported_() { return !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create); }
+    let fpChallenge = null;   // เตรียมไว้ล่วงหน้า: iPhone ต้องเปิดหน้าสแกนทันทีที่แตะ จะรอเซิร์ฟเวอร์ก่อนไม่ได้
+    function prepChallenge_() {
+      if (!fpSupported_() || !myKeys_().length) return Promise.resolve();
+      if (fpChallenge && Date.now() - fpChallenge.at < 480000) return Promise.resolve();
+      return callApi('getPasskeyChallenge', []).then(function (r) { fpChallenge = { c: r.challenge, at: Date.now() }; }).catch(function () {});
+    }
+    function showTeacherPhone_(msg) {
+      el_('teacherPhoneBox').style.display = '';
+      if (msg) showMsg('teacherLoginMsg', msg, '');
+      el_('tlUser').focus();
+    }
+    el_('btnShowTeacherPhone').addEventListener('click', function () { showTeacherPhone_(''); });
+    el_('btnShowOldTeacher').addEventListener('click', function () { document.querySelector('.mode[data-mode="teacher"] .cred-slot').style.display = ''; el_('loginUsername').focus(); });
+    el_('btnFpLogin').addEventListener('click', async function () {
+      const btn = this, keys = myKeys_();
+      el_('teacherLoginMsg').innerHTML = '';
+      if (!fpSupported_()) { showTeacherPhone_('เครื่องหรือเบราว์เซอร์นี้ใช้ลายนิ้วมือไม่ได้ กรุณาพิมพ์ชื่อเพื่อเข้าด้วยเบอร์โทร'); return; }
+      if (!keys.length) { showTeacherPhone_('เครื่องนี้ยังไม่ได้ตั้งลายนิ้วมือ กรุณาพิมพ์ชื่อเพื่อเข้าด้วยเบอร์โทร (เข้าแล้วตั้งลายนิ้วมือได้)'); return; }
+      btn.disabled = true;
+      try {
+        await prepChallenge_();
+        if (!fpChallenge) throw new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาลองใหม่');
+        const ch = fpChallenge.c; fpChallenge = null;
+        const c = await navigator.credentials.get({ publicKey: {
+          challenge: unb64u_(ch), userVerification: 'required', timeout: 60000,
+          allowCredentials: keys.map(function (id) { return { type: 'public-key', id: unb64u_(id), transports: ['internal'] }; })
+        } });
+        showMsg('teacherLoginMsg', 'กำลังเข้าสู่ระบบ...', '');
+        const res = await callApi('passkeyLogin', [{ id: c.id, clientDataJSON: b64u_(c.response.clientDataJSON), authenticatorData: b64u_(c.response.authenticatorData), signature: b64u_(c.response.signature) }]);
+        el_('teacherLoginMsg').innerHTML = '';
+        enterApp_(res);
+      } catch (e) {
+        if (e.name === 'NotAllowedError' || e.name === 'AbortError' || e.name === 'InvalidStateError') showTeacherPhone_('ไม่ได้ยืนยันลายนิ้วมือ แตะแป้นอีกครั้ง หรือเข้าด้วยเบอร์โทร');
+        else if (/รอแอดมินอนุมัติ|ถูกระงับ/.test(e.message)) showMsg('teacherLoginMsg', e.message, 'error');
+        else { showTeacherPhone_(''); showMsg('teacherLoginMsg', e.message, 'error'); }
+        prepChallenge_();
+      }
+      btn.disabled = false;
+    });
+    /** ตั้งลายนิ้วมือของเครื่องนี้ (auth = ticket หลังสมัคร หรือ TOKEN) */
+    async function createPasskey_(auth, opt) {
+      if (!fpSupported_()) throw new Error('เครื่องหรือเบราว์เซอร์นี้ใช้ลายนิ้วมือไม่ได้');
+      let c;
+      try {
+        c = await navigator.credentials.create({ publicKey: {
+          challenge: unb64u_(opt.challenge), rp: { name: 'DATA-STC.SCHOOL' }, timeout: 60000, attestation: 'none',
+          user: { id: new TextEncoder().encode(opt.userId), name: opt.name, displayName: opt.name },
+          pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+          excludeCredentials: (opt.exclude || []).map(function (id) { return { type: 'public-key', id: unb64u_(id) }; }),
+          authenticatorSelection: { authenticatorAttachment: 'platform', residentKey: 'preferred', userVerification: 'required' }
+        } });
+      } catch (e) {
+        if (e.name === 'InvalidStateError') throw new Error('เครื่องนี้ตั้งลายนิ้วมือไว้แล้ว');
+        if (e.name === 'NotAllowedError') throw new Error('ยังไม่ได้ตั้งลายนิ้วมือ (ยกเลิก หรือเครื่องนี้ยังไม่ได้ตั้งล็อกหน้าจอด้วยลายนิ้วมือ/ใบหน้า)');
+        throw new Error('ตั้งลายนิ้วมือไม่สำเร็จ: ' + e.message);
+      }
+      if (!c.response.getPublicKey) throw new Error('เบราว์เซอร์รุ่นนี้เก่าเกินไป กรุณาอัปเดตก่อนตั้งลายนิ้วมือ');
+      const ua = navigator.userAgent, dev = /iPhone|iPad/.test(ua) ? 'iPhone/iPad' : (/Android/.test(ua) ? 'Android' : (/Windows/.test(ua) ? 'Windows' : (/Mac/.test(ua) ? 'Mac' : 'อุปกรณ์อื่น')));
+      await callApi('passkeySave', [auth, { id: c.id, clientDataJSON: b64u_(c.response.clientDataJSON), publicKey: b64u_(c.response.getPublicKey()), alg: c.response.getPublicKeyAlgorithm(), device: dev }]);
+      store_('sps_keys', JSON.stringify(myKeys_().filter(function (x) { return x !== c.id; }).concat(c.id).slice(-5)));
+    }
+
+    // ---- ครูเข้าด้วยเบอร์โทร: ค้นชื่อ → เลือก → เบอร์ + เลขบัตร 8 ตัวท้าย ----
+    let tlPicked = null, tlTimer = null, tlSeq = 0;
+    function resetTeacherLogin_() {
+      tlPicked = null; tlSeq++;
+      ['tlUser', 'tlPhone', 'tlId8'].forEach(function (id) { el_(id).value = ''; });
+      ['tlResults', 'teacherLoginMsg'].forEach(function (id) { el_(id).innerHTML = ''; });
+      el_('tlSecret').style.display = 'none'; el_('teacherPhoneBox').style.display = 'none';
+      document.querySelector('.mode[data-mode="teacher"] .cred-slot').style.display = 'none';
+      openMode_(LOGIN_MODE);
+    }
+    el_('tlUser').addEventListener('input', function () {
+      tlPicked = null; el_('tlSecret').style.display = 'none'; clearTimeout(tlTimer);
+      const q = this.value.trim(), seq = ++tlSeq, box = el_('tlResults');
+      if (q.length < 2) { box.innerHTML = ''; return; }
+      box.innerHTML = '<div class="hint">กำลังค้นหา...</div>';
+      tlTimer = setTimeout(function () {
+        callApi('publicSearchTeachers', [q]).then(function (list) {
+          if (seq !== tlSeq) return;
+          if (!list.length) { box.innerHTML = '<div class="hint">ไม่พบชื่อนี้ ตรวจตัวสะกด หรือกดลงทะเบียนครูที่ปรึกษาด้านล่าง</div>'; return; }
+          box.innerHTML = '';
+          list.forEach(function (t) {
+            const b = document.createElement('button'); b.type = 'button'; b.textContent = t.name + (t.pending ? ' (รอแอดมินอนุมัติ)' : '');
+            b.addEventListener('click', function () {
+              tlSeq++; tlPicked = t; el_('tlUser').value = t.name; box.innerHTML = ''; el_('teacherLoginMsg').innerHTML = '';
+              el_('tlSecret').style.display = ''; el_('tlPhone').focus();
+            });
+            box.appendChild(b);
+          });
+        }).catch(function (e) { if (seq === tlSeq) box.innerHTML = '<div class="msg error">' + escapeHtml(e.message) + '</div>'; });
+      }, 350);
+    });
+    el_('btnTeacherPhoneLogin').addEventListener('click', function () {
+      const btn = this, ph = el_('tlPhone').value.trim(), id8 = el_('tlId8').value.trim();
+      if (!tlPicked) { showMsg('teacherLoginMsg', 'กรุณาเลือกชื่อจากรายการก่อน', 'error'); return; }
+      if (!ph || id8.length !== 8) { showMsg('teacherLoginMsg', 'กรุณากรอกเบอร์โทร และเลขบัตรประชาชน 8 ตัวสุดท้าย', 'error'); return; }
+      btn.disabled = true; btn.textContent = 'กำลังเข้าสู่ระบบ...';
+      callApi('teacherPhoneLogin', [tlPicked.id, ph, id8]).then(function (res) { resetTeacherLogin_(); enterApp_(res); })
+        .catch(function (e) { showMsg('teacherLoginMsg', e.message, 'error'); })
+        .then(function () { btn.disabled = false; btn.textContent = 'เข้าสู่ระบบ'; });
+    });
+    el_('tlId8').addEventListener('keydown', function (e) { if (e.key === 'Enter') el_('btnTeacherPhoneLogin').click(); });
+
+    // ---- ลงทะเบียนครู (และแอดมินแก้ไขข้อมูลครู ใช้ฟอร์มเดียวกัน) ----
+    let trEditId = null, trReg = null;
+    fillSelect(el_('trGrade'), gradeOptions, 'เลือก'); fillSelect(el_('trRoom'), roomOptions, 'เลือก');
+    el_('trPrefix').addEventListener('change', function () { el_('trPrefixOtherWrap').style.display = this.value === '__other' ? '' : 'none'; });
+    ['trPhone', 'trId8', 'tlPhone', 'tlId8'].forEach(function (id) { el_(id).addEventListener('input', function () { const v = this.value.replace(/[^0-9]/g, ''); if (v !== this.value) this.value = v; }); });
+    function openTeacherForm_(t) {
+      trEditId = t ? t.id : null; trReg = null; t = t || {};
+      const known = Array.prototype.some.call(el_('trPrefix').options, function (o) { return o.value === (t.prefix || ''); });
+      el_('trPrefix').value = known ? (t.prefix || '') : '__other'; el_('trPrefixOther').value = known ? '' : t.prefix;
+      el_('trPrefixOtherWrap').style.display = known ? 'none' : '';
+      el_('trFirst').value = t.first || ''; el_('trLast').value = t.last || ''; el_('trPhone').value = t.phone || ''; el_('trId8').value = '';
+      el_('trGrade').value = t.grade || ''; el_('trRoom').value = t.room || '';
+      el_('trTitle').textContent = trEditId ? 'แก้ไขข้อมูลครู' : 'ลงทะเบียนครูที่ปรึกษา';
+      el_('trId8Label').textContent = trEditId ? 'เลขบัตร 8 ตัวท้าย (เว้นว่าง = คงเดิม)' : 'เลขบัตร ปชช. 8 ตัวท้าย *';
+      el_('btnSubmitTeacherReg').textContent = trEditId ? 'บันทึก' : 'ลงทะเบียน';
+      el_('trNote').style.display = trEditId ? 'none' : '';
+      el_('trMsg').innerHTML = ''; el_('trForm').style.display = ''; el_('trFinger').style.display = 'none';
+      el_('teacherRegModal').classList.add('active');
+    }
+    function closeTeacherForm_() { el_('teacherRegModal').classList.remove('active'); }
+    el_('btnOpenTeacherReg').addEventListener('click', function () { openTeacherForm_(null); });
+    el_('btnCloseTeacherReg').addEventListener('click', closeTeacherForm_);
+    el_('btnFpSkip').addEventListener('click', closeTeacherForm_);
+    el_('btnSubmitTeacherReg').addEventListener('click', function () {
+      const btn = this, v = function (id) { return el_(id).value.trim(); };
+      const info = { prefix: v('trPrefix') === '__other' ? v('trPrefixOther') : v('trPrefix'), first: v('trFirst'), last: v('trLast'), phone: v('trPhone'), id8: v('trId8'), grade: v('trGrade'), room: v('trRoom') };
+      if (!info.prefix || !info.first || !info.last || !info.grade || !info.room) { showMsg('trMsg', 'กรุณากรอกข้อมูลให้ครบทุกช่อง', 'error'); return; }
+      if (!/^0\d{8,9}$/.test(info.phone)) { showMsg('trMsg', 'เบอร์โทรต้องขึ้นต้นด้วย 0 และมี 9-10 หลัก', 'error'); return; }
+      if (info.id8.length !== 8 && !(trEditId && !info.id8)) { showMsg('trMsg', 'กรุณากรอกเลขบัตรประชาชน 8 ตัวสุดท้ายให้ครบ', 'error'); return; }
+      const label = btn.textContent; btn.disabled = true; btn.textContent = 'กำลังบันทึก...';
+      const p = trEditId ? callApi('adminUpdateTeacher', [TOKEN, trEditId, info]) : callApi('publicRegisterTeacher', [info]);
+      p.then(function (r) {
+        if (trEditId) { closeTeacherForm_(); loadTeachersAdmin(); return; }
+        trReg = r; el_('trMsg').innerHTML = '';
+        el_('trForm').style.display = 'none'; el_('trFinger').style.display = '';
+        el_('trDoneText').innerHTML = '<div class="msg success">ลงทะเบียนแล้ว: ' + escapeHtml(r.name) + (r.approved ? '' : '<br>รอแอดมินอนุมัติก่อนจึงเข้าใช้งานได้ ระหว่างนี้ตั้งลายนิ้วมือไว้ได้เลย') + '</div>';
+        el_('btnFpCreate').style.display = fpSupported_() ? '' : 'none';
+      }).catch(function (e) { showMsg('trMsg', e.message, 'error'); })
+        .then(function () { btn.disabled = false; btn.textContent = label; });
+    });
+    el_('btnFpCreate').addEventListener('click', async function () {
+      const btn = this; btn.disabled = true;
+      try {
+        if (!trReg.passkey) trReg.passkey = await callApi('getPasskeyCreateOptions', [trReg.ticket]);
+        const opt = trReg.passkey; trReg.passkey = null;
+        await createPasskey_(trReg.ticket, opt);
+        closeTeacherForm_(); openMode_('teacher');
+        showMsg('teacherLoginMsg', 'ตั้งลายนิ้วมือแล้ว' + (trReg.approved ? ' แตะแป้นด้านล่างเพื่อเข้าระบบ' : ' เมื่อแอดมินอนุมัติแล้ว แตะแป้นด้านล่างเพื่อเข้าระบบ'), 'success');
+      } catch (e) {
+        showMsg('trMsg', e.message, 'error');
+        callApi('getPasskeyCreateOptions', [trReg.ticket]).then(function (o) { trReg.passkey = o; }).catch(function () {});
+      }
+      btn.disabled = false;
+    });
+    // เปิดโหมดที่ใช้ครั้งล่าสุดไว้ให้
+    openMode_(store_('sps_mode') || '');
+
     function doLogin() {
       const username = document.getElementById('loginUsername').value.trim();
       const password = document.getElementById('loginPassword').value;
@@ -1830,12 +2199,12 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       google.script.run
         .withSuccessHandler(function (res) {
           btn.disabled = false; btn.textContent = 'เข้าสู่ระบบ';
-          TOKEN = res.token; ROLE = res.role; DISPLAY_NAME = res.displayName; MY_ID = res.studentId;
-          sessionStorage.setItem('sps_token', TOKEN);
-          sessionStorage.setItem('sps_role', ROLE);
-          sessionStorage.setItem('sps_name', DISPLAY_NAME);
-          if (MY_ID) sessionStorage.setItem('sps_id', MY_ID);
-          showApp();
+          if (LOGIN_MODE && res.role !== LOGIN_MODE) {
+            callApi('logout', [res.token]).catch(function () {});
+            showMsg('loginMsg', 'บัญชีนี้เป็นของ "' + (ROLE_THAI[res.role] || res.role) + '" กรุณาเข้าที่โหมดนั้น', 'error');
+            return;
+          }
+          enterApp_(res);
         })
         .withFailureHandler(function (err) {
           btn.disabled = false; btn.textContent = 'เข้าสู่ระบบ';
@@ -1849,7 +2218,11 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       google.script.run.logout(TOKEN);
       sessionStorage.clear();
       TOKEN = null; ROLE = null; MY_SCOPE = null;
-      formFields = []; lastSearchResults = []; photoListCache = [];
+      formFields = []; lastSearchResults = []; photoListCache = []; MYCLASS = [];
+      document.getElementById('mcList').innerHTML = '';
+      document.querySelectorAll('.modal-overlay.active').forEach(function (m) { m.classList.remove('active'); });
+      TPROFILE = null; tpCreate = null; TEACHERS = [];
+      resetTeacherLogin_();
       document.getElementById('appScreen').style.display = 'none';
       document.getElementById('loginScreen').style.display = 'flex';
       document.getElementById('loginUsername').value = '';
@@ -1860,6 +2233,9 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     function handleAuthError(err) {
       if (/เข้าสู่ระบบ|เซสชัน|สิทธิ์/.test(err.message)) {
         alert(err.message + ' กรุณาเข้าสู่ระบบใหม่');
+        document.body.classList.remove('app-on');
+        TOKEN = null; ROLE = null; MYCLASS = []; TPROFILE = null;
+        document.querySelectorAll('.modal-overlay.active').forEach(function (m) { m.classList.remove('active'); });
         sessionStorage.clear();
         document.getElementById('appScreen').style.display = 'none';
         document.getElementById('loginScreen').style.display = 'flex';
@@ -1907,8 +2283,10 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       if (ROLE === 'admin' || ROLE === 'teacher') {
         loadFormFieldsGlobal(function () {
           renderCustomFieldInputs('addCustomFieldsWrap', formFields.filter(fieldIsInline), {});
+          if (ROLE === 'teacher') renderMyClass();
         });
       }
+      document.getElementById('btnSaveEdit').textContent = saveEditLabel_();
       let studentTabPending = (ROLE === 'student');
       if (ROLE === 'student') {
         loadFormFieldsGlobal(function () {
@@ -1922,6 +2300,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         google.script.run
           .withSuccessHandler(function (scope) {
             MY_SCOPE = scope;
+            document.getElementById('mcTitle').textContent = 'นักเรียนในที่ปรึกษา ' + scope.label;
             document.getElementById('addGradeWrap').style.display = 'none';
             document.getElementById('addRoomWrap').style.display = 'none';
             document.getElementById('teacherScopeHint').style.display = 'block';
@@ -1950,12 +2329,13 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 
       if (tab === 'formbuilder') loadFormFieldsList();
       if (tab === 'announcements') loadAnnouncementsAdminList();
+      if (tab === 'myClass') loadMyClass();
       if (tab === 'photos') loadPhotoTab();
       if (tab === 'dataManage') switchSubTab('searchEdit');
       if (tab === 'student') loadMyInfo();
       if (tab === 'account') loadAccountTab();
       if (tab === 'publish') { loadPendingList(); loadDataUpdatesList(); loadSendHistory(); }
-      if (tab === 'messages') { loadRequestsList(); loadHandledList(); }
+      if (tab === 'messages') { loadTeachersAdmin(); loadRequestsList(); loadHandledList(); }
       if (tab === 'myRequests') loadMyRequestsList();
       if (tab === 'company') loadCompanyNotifications();
     }
@@ -2458,6 +2838,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         '<p class="hint">สถานะ: ' + statusBadge(s) + '</p>' +
         '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">' +
           '<button class="btn small" type="button" id="btnPhotoDetailCamera">📷 ถ่ายรูป</button>' +
+          '<button class="btn small" type="button" id="btnPhotoDetailSource">🗂 เลือกจากโฟลเดอร์</button>' +
           '<input type="file" id="photoDetailFile" accept="image/*" style="flex:1 1 160px;min-width:0;">' +
         '</div><div id="photoDetailPicked" class="hint"></div>' +
         '<br><br><button class="btn" id="btnPhotoDetailUpload">อัปโหลด/เปลี่ยนรูป</button>' +
@@ -2473,6 +2854,15 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         openEditWithData(s);
       });
 
+      document.getElementById('btnPhotoDetailSource').addEventListener('click', function () {
+        const cur = photoListCache.filter(function (x) { return x.id === id; })[0] || s;
+        openSourcePicker_(cur, function (r) {
+          const pv = document.getElementById('photoDetailPreview'); if (!pv) return;
+          clearPicked_(camEl_('photoDetailFile'), camEl_('photoDetailPicked'));
+          pv.outerHTML = '<img class="photo-preview" id="photoDetailPreview" src="' + r.photoUrl + '">';
+          showMsg('photoDetailMsg', 'ใส่รูปแล้ว ชื่อไฟล์: ' + r.fileName + ' (รอเผยแพร่)', 'success');
+        });
+      });
       wirePhotoInput_(camEl_('btnPhotoDetailCamera'), camEl_('photoDetailFile'), camEl_('photoDetailPicked'), 'photoDetailPreview', 'อัปโหลด/เปลี่ยนรูป');
       document.getElementById('btnPhotoDetailUpload').addEventListener('click', function () {
         const fileInput = document.getElementById('photoDetailFile');
@@ -2489,7 +2879,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
               document.getElementById('photoDetailPreview').outerHTML = '<img class="photo-preview" id="photoDetailPreview" src="' + res.photoUrl + '">';
               // อัปเดต cache ทีละรายการ ไม่ต้อง refresh ทั้งหน้า
               const cached = photoListCache.filter(function (x) { return x.id === id; })[0];
-              if (cached) { cached.photoUrl = res.photoUrl; cached.photoFile = res.fileName; cached.photoStatus = 'pending'; }
+              if (cached) { cached.photoUrl = res.photoUrl; cached.photoFile = res.fileName; cached.photoStatus = 'pending'; cached.fileId = res.fileId; }
               renderPhotoList(photoListCache);
               if (isMobile) { setTimeout(closePhotoMobileModal, 1500); }
             })
@@ -2503,6 +2893,218 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
           showMsg('photoDetailMsg', 'เกิดข้อผิดพลาด: ' + err.message, 'error');
         });
       });
+    }
+
+    // ===================================================================
+    // TAB: นักเรียนในที่ปรึกษา (ครู)
+    // ===================================================================
+    function loadMyClass() {
+      const box = document.getElementById('mcList');
+      if (!MYCLASS.length) box.innerHTML = '<div class="loading">กำลังโหลด...</div>';
+      offerPasskey_();
+      callApi('listStudents', [TOKEN, {}]).then(function (list) { MYCLASS = list; renderMyClass(); })
+        .catch(function (e) { if (!handleAuthError(e)) box.innerHTML = '<div class="msg error">' + escapeHtml(e.message) + '</div>'; });
+    }
+    function renderMyClass() {
+      if (ROLE !== 'teacher') return;
+      const box = document.getElementById('mcList'), q = document.getElementById('mcQuery').value.trim().toLowerCase();
+      const photo = MYCLASS.filter(function (s) { return s.fileId; }).length, conf = MYCLASS.filter(function (s) { return s.confirmedAt; }).length;
+      document.getElementById('mcStats').innerHTML = 'ทั้งหมด <b>' + MYCLASS.length + '</b> คน · มีรูป <b>' + photo + '</b> · ยังไม่มีรูป <b>' + (MYCLASS.length - photo) + '</b> · ยืนยันแล้ว <b>' + conf + '</b><br>แตะรายชื่อเพื่อแก้ไขข้อมูลและใส่รูป';
+      const list = MYCLASS.filter(function (s) { return !q || [s.realId, s.tempId, s.phone, fullNameOf_(s.customFields)].join(' ').toLowerCase().indexOf(q) !== -1; });
+      if (!list.length) { box.innerHTML = '<div class="empty">' + (MYCLASS.length ? 'ไม่พบรายการ' : 'ยังไม่มีนักเรียนในห้องนี้') + '</div>'; fitBoxes_(); return; }
+      box.innerHTML = '<table class="lst">' + list.map(function (s) {
+        return '<tr data-id="' + s.id + '" style="cursor:pointer;" onclick="openMyClassStudent(\'' + escapeJs(s.id) + '\')">' +
+          '<td style="width:38px;">' + (s.photoUrl ? '<img class="thumb" src="' + s.photoUrl + '">' : '-') + '</td>' +
+          '<td><div class="one-line">' + codesCompact(s) + '</div><div class="one-line" style="color:var(--muted);">' + statusBadge(s) + (s.confirmedAt ? ' <span class="badge status-published">✓ ยืนยันแล้ว</span>' : '') + '</div></td>' +
+          '<td style="width:44px;text-align:right;">' + (s.fileId ? '<button class="btn small secondary" type="button" title="ดาวน์โหลดรูป" aria-label="ดาวน์โหลดรูป" onclick="event.stopPropagation();downloadOnePhoto(\'' + escapeJs(s.id) + '\', this)">⬇️</button>' : '') + '</td></tr>';
+      }).join('') + '</table>';
+      fitBoxes_();
+    }
+    document.getElementById('mcQuery').addEventListener('input', renderMyClass);
+    function openMyClassStudent(id) { const s = MYCLASS.filter(function (x) { return x.id === id; })[0]; if (s) openEditWithData(s); }
+
+    function saveBlob_(blob, filename) {
+      const url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+    }
+    function b64Bytes_(b64) { const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+    function downloadOnePhoto(id, btn) {
+      btn.disabled = true;
+      callApi('getStudentPhotoFile', [TOKEN, id]).then(function (r) { saveBlob_(new Blob([b64Bytes_(r.base64)], { type: r.mime }), r.filename); })
+        .catch(function (e) { if (!handleAuthError(e)) showMsg('mcMsg', e.message, 'error'); })
+        .then(function () { btn.disabled = false; });
+    }
+    /** รวมหลายไฟล์เป็น ZIP ในเครื่อง (รูปไม่บีบอัดซ้ำ ชื่อไฟล์ภาษาไทยได้) — ไม่ติดขีดจำกัดขนาดไฟล์ของเซิร์ฟเวอร์ */
+    function makeZip_(files) {
+      const crcT = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; crcT[n] = c >>> 0; }
+      const crc = function (u) { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = crcT[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+      const parts = [], central = [], d = new Date(); let off = 0;
+      const time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+      files.forEach(function (f) {
+        const name = new TextEncoder().encode(f.name), sum = crc(f.data);
+        const hd = function (sig, isC) {
+          const b = new DataView(new ArrayBuffer(isC ? 46 : 30)); let p = 0; const w = function (v) { b.setUint16(p, v, true); p += 2; }, q = function (v) { b.setUint32(p, v, true); p += 4; };
+          q(sig); if (isC) w(20); w(20); w(0x0800); w(0); w(time); w(date); q(sum); q(f.data.length); q(f.data.length); w(name.length); w(0);
+          if (isC) { w(0); w(0); w(0); q(0); q(off); }
+          return new Uint8Array(b.buffer);
+        };
+        central.push(hd(0x02014b50, true), name);
+        parts.push(hd(0x04034b50, false), name, f.data); off += 30 + name.length + f.data.length;
+      });
+      const cs = central.reduce(function (a, x) { return a + x.length; }, 0), e = new DataView(new ArrayBuffer(22));
+      e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
+      return new Blob(parts.concat(central, [new Uint8Array(e.buffer)]), { type: 'application/zip' });
+    }
+    document.getElementById('btnMcZip').addEventListener('click', async function () {
+      const btn = this, list = MYCLASS.filter(function (s) { return s.fileId; }), label = btn.textContent;
+      if (!list.length) { showMsg('mcMsg', 'ยังไม่มีรูปนักเรียนให้ดาวน์โหลด', 'error'); return; }
+      btn.disabled = true; let done = 0; const files = [], fails = [], names = {};
+      const show = function () { btn.textContent = done + '/' + list.length; }; show();
+      await Promise.all(list.map(function (s) {
+        return callApi('getStudentPhotoFile', [TOKEN, s.id]).then(function (r) {
+          let n = r.filename; while (names[n]) n = n.replace(/(\.[^.]+)$/, '_$1'); names[n] = 1;
+          files.push({ name: n, data: b64Bytes_(r.base64) });
+        }).catch(function (e) { fails.push(s.activeCode + ' (' + e.message + ')'); }).then(function () { done++; show(); });
+      }));
+      if (files.length) { files.sort(function (a, b) { return a.name < b.name ? -1 : 1; }); saveBlob_(makeZip_(files), 'รูปนักเรียน' + (MY_SCOPE ? ' ' + MY_SCOPE.grade + ' ห้อง ' + MY_SCOPE.room : '') + '.zip'); }
+      showMsg('mcMsg', 'ดาวน์โหลดแล้ว ' + files.length + ' รูป' + (fails.length ? ' / ไม่สำเร็จ ' + fails.length + ': ' + fails.join(', ') : ''), fails.length ? 'error' : 'success');
+      btn.disabled = false; btn.textContent = label;
+    });
+
+    // ---- เลือกรูปจากโฟลเดอร์ "รูปนักเรียนใหม่" ----
+    let srcCtx = null;
+    function thumb_(id, w) { return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + w; }
+    function openSourcePicker_(s, onDone) {
+      srcCtx = { s: s, onDone: onDone, info: null, file: null };
+      const ctx = srcCtx;
+      document.getElementById('srcMsg').innerHTML = ''; document.getElementById('srcPath').textContent = '';
+      document.getElementById('srcConfirm').style.display = 'none'; document.getElementById('srcList').style.display = '';
+      document.getElementById('srcList').innerHTML = '<div class="loading">กำลังโหลดรูป...</div>';
+      document.getElementById('srcModal').classList.add('active');
+      callApi('listSourcePhotos', [TOKEN, s.id]).then(function (r) {
+        if (srcCtx !== ctx) return;
+        ctx.info = r; document.getElementById('srcPath').textContent = r.path + ' (' + r.files.length + ' รูป)';
+        const box = document.getElementById('srcList');
+        if (!r.files.length) { box.innerHTML = '<div class="empty">' + (r.found ? 'โฟลเดอร์นี้ไม่มีรูปเหลือแล้ว' : 'ยังไม่มีโฟลเดอร์ของห้องนี้ใน Google Drive') + '</div>'; return; }
+        box.innerHTML = '<div class="src-grid"></div>';
+        r.files.forEach(function (f) {
+          const b = document.createElement('button'); b.type = 'button';
+          b.innerHTML = '<img loading="lazy" alt=""><span></span>'; b.querySelector('img').src = thumb_(f.id, 300); b.querySelector('span').textContent = f.name;
+          b.addEventListener('click', function () {
+            ctx.file = f; document.getElementById('srcBig').src = thumb_(f.id, 900);
+            document.getElementById('srcWho').textContent = fullNameOf_(s.customFields) || s.activeCode;
+            document.getElementById('srcNewName').textContent = r.code + ((f.name.match(/\.[^.]+$/) || ['.jpg'])[0]);
+            document.getElementById('srcCodeKind').textContent = r.isReal ? '(รหัสจริง)' : '(รหัสชั่วคราว เพราะยังไม่มีรหัสจริง)';
+            document.getElementById('srcMsg').innerHTML = ''; box.style.display = 'none'; document.getElementById('srcConfirm').style.display = '';
+          });
+          box.firstChild.appendChild(b);
+        });
+      }).catch(function (e) { if (srcCtx === ctx && !handleAuthError(e)) document.getElementById('srcList').innerHTML = '<div class="msg error">' + escapeHtml(e.message) + '</div>'; });
+    }
+    function closeSourcePicker_() { srcCtx = null; document.getElementById('srcModal').classList.remove('active'); }
+    document.getElementById('btnCloseSrc').addEventListener('click', closeSourcePicker_);
+    document.getElementById('btnSrcBack').addEventListener('click', function () { document.getElementById('srcConfirm').style.display = 'none'; document.getElementById('srcList').style.display = ''; });
+    document.getElementById('btnSrcUse').addEventListener('click', function () {
+      const btn = this, ctx = srcCtx; if (!ctx || !ctx.file) return;
+      btn.disabled = true; btn.textContent = 'กำลังย้ายรูป...';
+      callApi('useSourcePhoto', [TOKEN, ctx.s.id, ctx.file.id]).then(function (r) {
+        updateSearchCache(ctx.s.id, { photoUrl: r.photoUrl, photoFile: r.fileName, photoStatus: 'pending', fileId: r.fileId });
+        if (srcCtx === ctx) closeSourcePicker_();
+        ctx.onDone(r);
+      }).catch(function (e) { if (!handleAuthError(e)) showMsg('srcMsg', e.message, 'error'); })
+        .then(function () { btn.disabled = false; btn.textContent = '✓ ยืนยัน'; });
+    });
+    document.getElementById('btnEditSource').addEventListener('click', function () {
+      const id = currentEditId, s = MYCLASS.concat(lastSearchResults, photoListCache).filter(function (x) { return x.id === id; })[0];
+      if (!s) return;
+      openSourcePicker_(s, function (r) {
+        if (currentEditId !== id) return;
+        clearPicked_(camEl_('editPhotoFile'), camEl_('editPhotoPicked'));
+        document.getElementById('editPhotoPreview').outerHTML = '<img class="photo-preview" id="editPhotoPreview" src="' + r.photoUrl + '">';
+        showMsg('editMsg', 'ใส่รูปแล้ว ชื่อไฟล์: ' + r.fileName + ' (รอแอดมินส่ง)', 'success');
+      });
+    });
+
+    // ---- แอดมิน: ครูที่ปรึกษา ----
+    let TEACHERS = [];
+    function loadTeachersAdmin() {
+      const box = document.getElementById('tcList');
+      if (!TEACHERS.length) box.innerHTML = '<div class="loading">กำลังโหลด...</div>';
+      callApi('adminListTeachers', [TOKEN]).then(function (r) {
+        TEACHERS = r.list; document.getElementById('tcAuto').checked = r.autoApprove;
+        const order = { 'รออนุมัติ': 0, 'อนุมัติแล้ว': 1, 'ระงับ': 2 };
+        r.list.sort(function (a, b) { return (order[a.status] - order[b.status]) || (gradeOptions.indexOf(a.grade) - gradeOptions.indexOf(b.grade)) || (a.room - b.room); });
+        if (!r.list.length) { box.innerHTML = '<div class="empty">ยังไม่มีครูลงทะเบียน</div>'; return; }
+        box.innerHTML = r.list.map(function (t) {
+          const cls = t.status === 'อนุมัติแล้ว' ? 'status-published' : (t.status === 'รออนุมัติ' ? 'status-pending' : 'status-none'), q = '\'' + escapeJs(t.id) + '\'';
+          return '<div class="t-row" data-tid="' + escapeHtml(t.id) + '"><b>' + escapeHtml(t.name) + '</b> <span class="badge ' + cls + '">' + escapeHtml(t.status) + '</span>' +
+            '<div class="hint">' + escapeHtml(t.grade + ' ห้อง ' + t.room) + ' · โทร ' + escapeHtml(t.phone) + ' · บัตร ' + escapeHtml(t.idMasked) + (t.keyCount ? ' · 👆 ตั้งลายนิ้วมือแล้ว' : '') + '<br>สมัคร ' + escapeHtml(t.created) + (t.lastLogin ? ' · เข้าใช้ล่าสุด ' + escapeHtml(t.lastLogin) : '') + '</div>' +
+            '<div class="acts">' + (t.status === 'อนุมัติแล้ว' ? '<button class="btn small secondary" onclick="teacherAct_(\'suspend\',' + q + ',this)">ระงับ</button>' : '<button class="btn small" onclick="teacherAct_(\'approve\',' + q + ',this)">✓ อนุมัติ</button>') +
+            '<button class="btn small secondary" onclick="teacherAct_(\'edit\',' + q + ',this)">แก้ไข</button><button class="btn small danger" onclick="teacherAct_(\'delete\',' + q + ',this)">' + (t.status === 'รออนุมัติ' ? 'ไม่อนุมัติ/ลบ' : 'ลบ') + '</button></div></div>';
+        }).join('');
+      }).catch(function (e) { if (!handleAuthError(e)) box.innerHTML = '<div class="msg error">' + escapeHtml(e.message) + '</div>'; });
+    }
+    function teacherAct_(act, id, btn) {
+      const t = TEACHERS.filter(function (x) { return x.id === id; })[0]; if (!t) return;
+      if (act === 'edit') { openTeacherForm_(t); return; }
+      if (act === 'approve' && !confirm('อนุมัติ ' + t.name + ' เป็นที่ปรึกษา ' + t.grade + ' ห้อง ' + t.room + '?\nครูจะเห็นชื่อ เบอร์โทร และรูปนักเรียนทั้งห้อง')) return;
+      if (act === 'delete' && !confirm('ลบบัญชีครู ' + t.name + '? (ข้อมูลนักเรียนไม่ถูกลบ)')) return;
+      btn.disabled = true;
+      (act === 'delete' ? callApi('adminDeleteTeacher', [TOKEN, id]) : callApi('adminSetTeacherStatus', [TOKEN, id, act === 'approve']))
+        .then(function () { loadTeachersAdmin(); loadBellCounts(); })
+        .catch(function (e) { btn.disabled = false; if (!handleAuthError(e)) showMsg('tcMsg', e.message, 'error'); });
+    }
+    document.getElementById('tcAuto').addEventListener('change', function () {
+      const c = this;
+      if (c.checked && !confirm('เปิดอนุมัติอัตโนมัติ? ใครก็ตามที่มีลิงก์จะสมัครเป็นที่ปรึกษาแล้วเห็นข้อมูลนักเรียนของห้องนั้นได้ทันที')) { c.checked = false; return; }
+      callApi('adminSetTeacherAutoApprove', [TOKEN, c.checked]).catch(function (e) { c.checked = !c.checked; if (!handleAuthError(e)) showMsg('tcMsg', e.message, 'error'); });
+    });
+
+    // ---- ครู: ข้อมูลตนเอง + ลายนิ้วมือ ----
+    let TPROFILE = null, tpCreate = null;
+    function deviceHasKey_(p) { return !!p && p.keys.some(function (k) { return myKeys_().indexOf(k.id) !== -1; }); }
+    function loadTeacherProfile() {
+      const card = document.getElementById('teacherProfileCard'), pw = document.getElementById('pwCard');
+      card.style.display = 'none'; pw.style.display = '';
+      if (ROLE !== 'teacher') return Promise.resolve(null);
+      return callApi('getTeacherProfile', [TOKEN]).then(function (p) {
+        TPROFILE = p; if (!p) return null;
+        card.style.display = ''; pw.style.display = 'none';
+        document.getElementById('tpBody').innerHTML = '<p><b>' + escapeHtml(p.name) + '</b><br>ที่ปรึกษา ' + escapeHtml(p.grade + ' ห้อง ' + p.room) + '<br>เบอร์โทร ' + escapeHtml(p.phone) + '<br>เลขบัตรประชาชน ' + escapeHtml(p.idMasked) + '</p>' +
+          '<p class="hint">ถ้าข้อมูลไม่ถูกต้อง แจ้งแอดมินให้แก้ไขได้ที่เมนู "คำขอ"</p><div class="divider"></div><b>ลายนิ้วมือที่ตั้งไว้</b>' +
+          (p.keys.length ? p.keys.map(function (k) { return '<div style="display:flex;align-items:center;gap:8px;margin-top:6px;"><span style="flex:1;">👆 ' + escapeHtml(k.device) + (myKeys_().indexOf(k.id) !== -1 ? ' (เครื่องนี้)' : '') + ' <span class="hint">' + escapeHtml(k.at) + '</span></span><button class="btn small danger" onclick="removePasskey_(\'' + escapeJs(k.id) + '\', this)">ลบ</button></div>'; }).join('') : '<p class="hint">ยังไม่ได้ตั้ง</p>') +
+          (deviceHasKey_(p) || !fpSupported_() ? '' : '<br><button class="btn small" type="button" onclick="addPasskeyHere_(\'tpMsg\', this)">👆 ตั้งลายนิ้วมือเครื่องนี้</button>');
+        prepCreate_(p);
+        return p;
+      }).catch(function (e) { if (!handleAuthError(e)) console.warn(e); return null; });
+    }
+    function prepCreate_(p) { if (!deviceHasKey_(p) && fpSupported_()) callApi('getPasskeyCreateOptions', [TOKEN]).then(function (o) { tpCreate = { o: o, at: Date.now() }; }).catch(function () {}); }
+    function offerPasskey_() {
+      const box = document.getElementById('mcFpOffer'); box.style.display = 'none';
+      if (!fpSupported_()) return;
+      const show = function (p) {
+        if (!p || deviceHasKey_(p)) return;
+        box.innerHTML = 'ครั้งหน้าเข้าระบบด้วยลายนิ้วมือได้ <button class="btn small" type="button" onclick="addPasskeyHere_(\'mcMsg\', this)">👆 ตั้งเลย</button>'; box.style.display = '';
+      };
+      if (TPROFILE) show(TPROFILE); else loadTeacherProfile().then(show);
+    }
+    async function addPasskeyHere_(msgId, btn) {
+      btn.disabled = true;
+      try {
+        if (!tpCreate || Date.now() - tpCreate.at > 480000) tpCreate = { o: await callApi('getPasskeyCreateOptions', [TOKEN]), at: Date.now() };
+        const o = tpCreate.o; tpCreate = null;
+        await createPasskey_(TOKEN, o);
+        await loadTeacherProfile(); offerPasskey_();
+        showMsg(msgId, 'ตั้งลายนิ้วมือแล้ว ครั้งหน้าแตะแป้นลายนิ้วมือเข้าได้เลย (ระบบไม่เก็บลายนิ้วมือของท่าน)', 'success');
+      } catch (e) { showMsg(msgId, e.message, 'error'); prepCreate_(TPROFILE); }
+      btn.disabled = false;
+    }
+    function removePasskey_(id, btn) {
+      if (!confirm('ลบลายนิ้วมือของเครื่องนี้ออกจากระบบ?')) return;
+      btn.disabled = true;
+      callApi('passkeyDelete', [TOKEN, id]).then(function () { store_('sps_keys', JSON.stringify(myKeys_().filter(function (x) { return x !== id; }))); return loadTeacherProfile(); })
+        .catch(function (e) { btn.disabled = false; if (!handleAuthError(e)) showMsg('tpMsg', e.message, 'error'); });
     }
 
     // ===================================================================
@@ -2563,11 +3165,13 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     }
     /** อัปเดตข้อมูล 1 รายการใน cache แล้ว re-render เฉพาะแถวนั้น */
     function updateSearchCache(id, fields) {
+      MYCLASS = MYCLASS.map(function (s) { return s.id === id ? Object.assign({}, s, fields) : s; });
+      renderMyClass();
       lastSearchResults = lastSearchResults.map(function (s) {
         if (s.id !== id) return s;
         return Object.assign({}, s, fields);
       });
-      renderSearchResults(lastSearchResults);
+      if (lastSearchResults.length) renderSearchResults(lastSearchResults);
       if (photoListCache.length) {
         photoListCache = photoListCache.map(function (s) {
           if (s.id !== id) return s;
@@ -2627,7 +3231,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
             showMsg('editMsg', 'อัปโหลดสำเร็จ (รอเผยแพร่) ชื่อไฟล์: ' + res.fileName, 'success');
             document.getElementById('editPhotoPreview').outerHTML =
               '<img class="photo-preview" id="editPhotoPreview" src="' + res.photoUrl + '">';
-            updateSearchCache(currentEditId, { photoUrl: res.photoUrl, photoFile: res.fileName, photoStatus: 'pending' });
+            updateSearchCache(currentEditId, { photoUrl: res.photoUrl, photoFile: res.fileName, photoStatus: 'pending', fileId: res.fileId });
           })
           .withFailureHandler(function (err) {
             btn.disabled = false; btn.textContent = 'อัปโหลด/เปลี่ยนรูป';
@@ -2706,23 +3310,25 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         .adminSetTempId(TOKEN, currentEditId, newTempId);
     });
 
+    function saveEditLabel_() { return ROLE === 'teacher' ? '✓ ยืนยันข้อมูล' : 'บันทึกการแก้ไข'; }
     document.getElementById('btnSaveEdit').addEventListener('click', function () {
       if (!currentEditId) return;
       const phoneVal = document.getElementById('editPhone').value.trim();
       const customValues = collectCustomFieldValues('editCustomFieldsWrap');
-      const info = { phone: phoneVal, customValues: customValues };
+      const info = { phone: phoneVal, customValues: customValues, confirm: ROLE === 'teacher' };
       const btn = document.getElementById('btnSaveEdit');
       btn.disabled = true; btn.textContent = 'กำลังบันทึก...';
       google.script.run
         .withSuccessHandler(function (res) {
-          btn.disabled = false; btn.textContent = 'บันทึกการแก้ไข';
-          const msg = res && !res.changed ? 'ข้อมูลเหมือนเดิม ไม่มีการเปลี่ยนแปลง' : 'บันทึกสำเร็จ';
-          showMsg('editMsg', msg, res && !res.changed ? '' : 'success');
-          updateSearchCache(currentEditId, { phone: phoneVal, customValues: collectCustomFieldValues('editCustomFieldsWrap') });
+          btn.disabled = false; btn.textContent = saveEditLabel_();
+          const old = lastSearchResults.concat(photoListCache, MYCLASS).filter(function (x) { return x.id === currentEditId; })[0] || {};
+          const upd = { phone: phoneVal, customFields: Object.assign({}, old.customFields, customValues) };
+          if (res && res.confirmed) upd.confirmedAt = 'เมื่อสักครู่';
+          updateSearchCache(currentEditId, upd);
           closeEditModal();
         })
         .withFailureHandler(function (err) {
-          btn.disabled = false; btn.textContent = 'บันทึกการแก้ไข';
+          btn.disabled = false; btn.textContent = saveEditLabel_();
           if (!handleAuthError(err)) showMsg('editMsg', 'เกิดข้อผิดพลาด: ' + err.message, 'error');
         })
         .updateStudentInfo(TOKEN, currentEditId, info);
@@ -3768,6 +4374,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     });
 
     function loadAccountTab() {
+      loadTeacherProfile();
       if (ROLE !== 'admin') return;
       const box = document.getElementById('adminUsersList');
       box.innerHTML = 'กำลังโหลด...';
