@@ -112,6 +112,26 @@
     .digits input { flex: 1 1 0; min-width: 0; width: auto !important; max-width: 40px; height: 42px; padding: 0 !important; margin: 0; text-align: center; font-size: 19px !important; font-weight: 700; border: 2px solid #94a3b8; border-radius: 7px; background: #fff; }
     .digits input:focus { border-color: var(--primary); }
     .digits input.on { border-color: #15803d; }
+    /* นาฬิกาทราย: ระหว่างระบบทำงาน กดซ้ำไม่ได้ */
+    #busyLayer { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 100005; display: flex; align-items: center; justify-content: center; cursor: wait; background: transparent; }
+    #busyLayer.on { background: rgba(15,23,42,.45); }
+    #busyLayer .bx { display: none; background: #fff; border-radius: 16px; padding: 18px 24px; text-align: center; max-width: 280px; box-shadow: 0 12px 40px rgba(0,0,0,.35); font-size: 15px; font-weight: 600; }
+    #busyLayer.on .bx { display: block; }
+    #busyLayer small { display: block; font-weight: 400; color: #475569; margin-top: 4px; }
+    #busyLayer svg { width: 62px; height: 62px; display: block; margin: 0 auto 8px; animation: hgTurn 2.4s ease-in-out infinite; }
+    #busyLayer .st { transform-origin: 32px 30px; animation: hgTop 2.4s linear infinite; }
+    #busyLayer .sb { transform-origin: 32px 54px; animation: hgBot 2.4s linear infinite; }
+    @keyframes hgTurn { 0%, 78% { transform: rotate(0); } 100% { transform: rotate(180deg); } }
+    @keyframes hgTop { 0% { transform: scale(1); } 75%, 100% { transform: scale(0); } }
+    @keyframes hgBot { 0% { transform: scale(0); } 75%, 100% { transform: scale(1); } }
+    @media (prefers-reduced-motion: reduce) { #busyLayer svg { animation-duration: 6s; } }
+    /* ติดตั้งแอป/คิวอาร์: กลางจอ */
+    #qrInstallModal { align-items: center !important; padding: 12px !important; }
+    #qrInstallModal .modal-box { border-radius: 14px !important; max-height: 94vh; }
+    #qrInstallModal h2 { padding: 0 34px; font-size: 18px; }
+    #floatAsk.mid { top: 50%; bottom: auto; transform: translate(-50%, -50%); z-index: 400; }
+    .sv-tb.me td { cursor: pointer; }
+    .lock-in { background: #f1f5f9 !important; color: #475569; cursor: not-allowed; }
     #floatAsk { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom)); width: min(420px, calc(100% - 20px)); box-sizing: border-box; z-index: 150; background: #fff; border: 2px solid #15803d; border-radius: 14px; padding: 14px; box-shadow: 0 10px 34px rgba(15,23,42,.35); max-height: 60vh; overflow-y: auto; }
     @media (max-width: 767px) { #floatAsk { bottom: calc(var(--bn-h) + 10px + env(safe-area-inset-bottom)); } }
     #floatAsk h3 { margin: 0 34px 6px 0; font-size: 16px; }
@@ -436,7 +456,7 @@
 <meta name="apple-mobile-web-app-title" content="DATA-STC.SCHOOL">
 <meta name="application-name" content="DATA-STC.SCHOOL">
 <script>
-var APP_VERSION='1.6.0', APP_VERSION_DATE='29/12/2569';
+var APP_VERSION='1.7.0', APP_VERSION_DATE='29/12/2569';
 document.addEventListener('DOMContentLoaded',function(){
   var t='เวอร์ชัน '+APP_VERSION+' ('+APP_VERSION_DATE+')';
   document.querySelectorAll('.app-version').forEach(function(e){e.textContent=t;});
@@ -609,6 +629,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
           <div><label>รหัสนักเรียน (ถ้ามี)</label><input id="pubRegRealId" inputmode="numeric" autocomplete="off"></div>
           <div><label>เบอร์โทรนักเรียน *</label><input id="pubRegPhone" type="tel"></div>
         </div>
+        <label>เลขบัตรประชาชนนักเรียน 8 ตัวสุดท้าย *</label>
+        <div id="pubRegId8" class="digits" style="margin-bottom:8px;"></div>
         <div class="hint">รหัสชั่วคราวจะสร้างให้อัตโนมัติจากระดับชั้น+ห้อง ทุกช่อง (ยกเว้นรหัสนักเรียน) ต้องกรอกให้ครบจึงบันทึกได้</div>
         <div class="divider"></div>
         <div id="pubRegCustomFieldsWrap"><div class="hint">กำลังโหลดแบบฟอร์ม...</div></div>
@@ -631,6 +653,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         <div class="msg success" style="font-size:15px;line-height:1.8;">
           <p style="margin:0;"><b>ชื่อผู้ใช้ (Username):</b> <span id="pubRegResultUser" style="font-size:18px;font-weight:700;"></span></p>
           <p style="margin:8px 0 0;"><b>รหัสผ่าน (Password):</b> <span id="pubRegResultPass" style="font-size:18px;font-weight:700;"></span></p>
+          <p style="margin:8px 0 0;">แล้วยืนยันด้วย<b>เลขบัตรประชาชน 4 ตัวสุดท้าย</b>ทุกครั้งที่เข้าระบบ</p>
         </div>
         <div class="msg error" style="font-weight:700;margin-top:12px;">⚠️ กรุณาจดหรือแคปหน้าจอเก็บไว้ — ระบบจะไม่แสดงข้อมูลนี้ให้ดูอีกหลังจากนี้</div>
         <br>
@@ -718,6 +741,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       <div class="grid">
         <div><label>เบอร์โทรนักเรียน (ใช้เป็นพาสเวอร์ดล็อกอิน)</label><input id="editPhone"></div>
       </div>
+      <label style="margin-top:10px;">เลขบัตรประชาชน 8 ตัวสุดท้าย <b id="editIdNow"></b> (ใส่เฉพาะเมื่อต้องการตั้งหรือแก้ไข)</label>
+      <div id="editId8" class="digits"></div>
       <div class="grid" style="margin-top:10px;">
         <div>
           <label>รหัสนักเรียนจริง (ลบให้ว่างเพื่อยกเลิก กลับไปใช้รหัสชั่วคราว)</label>
@@ -973,6 +998,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
             <div><label>รหัสนักเรียน (ถ้ามี)</label><input id="addRealId" inputmode="numeric" autocomplete="off"></div>
             <div><label>เบอร์โทรนักเรียน *</label><input id="addPhone" type="tel"></div>
           </div>
+          <label>เลขบัตรประชาชนนักเรียน 8 ตัวสุดท้าย (ถ้ายังไม่ทราบ เว้นว่างได้ นักเรียนใส่เองตอนเข้าระบบครั้งแรก)</label>
+          <div id="addId8" class="digits" style="margin-bottom:8px;"></div>
           <div class="hint" id="teacherScopeHint" style="display:none;"></div>
           <div class="hint">รหัสชั่วคราวคำนวณจากปี พ.ศ. + ระดับชั้น + ห้อง + ลำดับในชั้น/ห้องเดียวกัน — แก้ไขเองไม่ได้ (ยกเว้นแอดมินแก้ได้ทีหลังที่แท็บ "จัดการข้อมูล")<br>แก้ไข<b>รหัสนักเรียนจริง</b>ได้ที่แท็บ "จัดการข้อมูล &gt; ค้นหา/แก้ไขข้อมูล" หลังบันทึกแล้ว และอัปโหลดรูปได้ที่แท็บ "จัดการรูปภาพ"<br>ช่องข้อมูลด้านล่างนี้คือช่องที่สร้างไว้ในแท็บ "จัดการฟอร์มข้อมูล" เท่านั้น</div>
 
@@ -1380,7 +1407,47 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       if (!json.success) throw new Error(json.error || 'เกิดข้อผิดพลาดไม่ทราบสาเหตุ');
       return json.data;
     }
+    // ---- นาฬิกาทราย: บังหน้าจอทันทีที่สั่งงาน (กันกดซ้ำ) และแสดงภาพถ้านานเกิน 0.2 วินาที ----
+    const BUSY_RE = /^(login$|add|update|confirm|upload|publish|publicRegister|delete|move|changeOwn|sendMessage|teacher|student|useSource|passkey(Login|Save|Delete)|admin(?!List)|companyDownload)/;
+    let busyN = 0, busyT = null, busySlow = null;
+    function busy_(text) {
+      let ended = false;
+      let l = document.getElementById('busyLayer');
+      if (!l) {
+        l = document.createElement('div'); l.id = 'busyLayer'; l.setAttribute('role', 'status');
+        l.innerHTML = '<div class="bx"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 6h36M14 58h36" stroke="#92400e" stroke-width="5" stroke-linecap="round"/><path d="M18 8c0 14 11 16 11 24S18 42 18 56h28c0-14-11-16-11-24S46 22 46 8z" fill="#fef3c7" stroke="#b45309" stroke-width="2.500"/><path class="st" d="M22 16h20c-2 8-8 10-10 14-2-4-8-6-10-14z" fill="#f59e0b"/><path class="sb" d="M21 54c1-8 7-9 11-12 4 3 10 4 11 12z" fill="#f59e0b"/></svg><span></span><small>กรุณารอสักครู่ ไม่ต้องกดซ้ำ</small></div>';
+        document.body.appendChild(l);
+      }
+      busyN++;
+      l.querySelector('span').textContent = text;
+      if (busyN === 1) {
+        busyT = setTimeout(function () { l.classList.add('on'); }, 200);
+        busySlow = setTimeout(function () {                    // กันค้างถาวรถ้าเน็ตหลุดกลางทาง
+          l.querySelector('small').innerHTML = 'นานกว่าปกติ อินเทอร์เน็ตอาจมีปัญหา<br><button type="button" class="btn small secondary" style="margin-top:8px;">ซ่อนหน้าต่างนี้</button>';
+          l.querySelector('small button').addEventListener('click', function () { l.remove(); });
+        }, 90000);
+      }
+      return {
+        text: function (t) { l.querySelector('span').textContent = t; },
+        end: function () { if (ended) return; ended = true; if (--busyN > 0) return; busyN = 0; clearTimeout(busyT); clearTimeout(busySlow); l.remove(); }
+      };
+    }
+    // ระหว่างรอ กด Enter/Space ซ้ำจากแป้นพิมพ์ก็ไม่ได้
+    document.addEventListener('keydown', function (e) { if (busyN && document.getElementById('busyLayer') && (e.key === 'Enter' || e.key === ' ') && !(e.target.closest && e.target.closest('#busyLayer'))) { e.preventDefault(); e.stopPropagation(); } }, true);
+    function busyText_(a) {
+      if (/^login|Login|Verify/.test(a)) return 'กำลังตรวจสอบ...';
+      if (/upload|useSource/i.test(a)) return 'กำลังส่งรูป...';
+      if (/delete/i.test(a)) return 'กำลังลบ...';
+      if (/publish/i.test(a)) return 'กำลังส่งข้อมูล...';
+      if (/download/i.test(a)) return 'กำลังเตรียมไฟล์...';
+      if (/Reveal|Unlock/.test(a)) return 'กำลังตรวจสอบ...';
+      return 'กำลังบันทึก...';
+    }
     async function callApi(action, args) {
+      const b = BUSY_RE.test(action) ? busy_(busyText_(action)) : null;
+      try { return await callApiQueued_(action, args); } finally { if (b) b.end(); }
+    }
+    async function callApiQueued_(action, args) {
       const tries = API_READONLY_RE.test(action) ? 3 : 1;
       await apiSlot_();
       try {
@@ -2131,7 +2198,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       el_('loginMsg').innerHTML = '';
       const st = mode === 'student';
       el_('credUserLabel').textContent = st ? 'รหัสนักเรียน (จริง/ชั่วคราว)' : 'ชื่อผู้ใช้';
-      el_('credPassLabel').textContent = st ? 'เบอร์โทรนักเรียน (ใช้เป็นรหัสผ่าน)' : 'รหัสผ่าน';
+      el_('credPassLabel').textContent = st ? 'Password' : 'รหัสผ่าน';
       store_('sps_mode', mode);
       if (mode === 'teacher') { el_('fpHint').textContent = myKeys_().length ? 'แตะแล้วสแกนนิ้วที่ใช้ปลดล็อกโทรศัพท์เครื่องนี้' : 'แตะเพื่อเปิดหน้าสแกนของโทรศัพท์'; prepChallenge_(); }
     }
@@ -2450,6 +2517,20 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       google.script.run
         .withSuccessHandler(function (res) {
           btn.disabled = false; btn.textContent = 'เข้าสู่ระบบ';
+          if (res.needId) {
+            if (LOGIN_MODE !== 'student') { showMsg('loginMsg', 'บัญชีนี้เป็นของ "นักเรียน" กรุณาเข้าที่โหมดนั้น', 'error'); return; }
+            const first = res.needId === 'set';
+            askDigits_({
+              title: first ? 'ตั้งเลขบัตรประชาชน (ครั้งแรก)' : 'ยืนยันตัวตน', n: first ? 8 : 4,
+              text: 'รหัส ' + res.code + ' กรุณาใส่เลขบัตรประชาชน ' + (first ? '8 ตัวสุดท้าย ระบบจะใช้ยืนยันตัวตนทุกครั้งที่เข้าระบบ' : '4 ตัวสุดท้าย'),
+              submit: function (v) {
+                if (first && !confirm('ตรวจสอบเลขบัตรประชาชน 8 ตัวสุดท้าย\n\nXXXXX-' + v.slice(0, 4) + '-' + v.slice(4) + '\n\nถูกต้องหรือไม่?')) return Promise.reject(new Error('ใส่เลขใหม่ให้ถูกต้อง'));
+                return callApi('studentVerifyId', [res.ticket, v]);
+              },
+              done: function (r) { closeDigits_(); enterApp_(r); }
+            });
+            return;
+          }
           if (LOGIN_MODE && res.role !== LOGIN_MODE) {
             callApi('logout', [res.token]).catch(function () {});
             showMsg('loginMsg', 'บัญชีนี้เป็นของ "' + (ROLE_THAI[res.role] || res.role) + '" กรุณาเข้าที่โหมดนั้น', 'error');
@@ -2472,7 +2553,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       formFields = []; lastSearchResults = []; photoListCache = []; MYCLASS = []; MCSEL = {}; ASKED_NEW = false; closeFloat_();
       document.getElementById('mcList').innerHTML = '';
       document.querySelectorAll('.modal-overlay.active').forEach(function (m) { m.classList.remove('active'); });
-      TPROFILE = null; tpCreate = null; TEACHERS = [];
+      TPROFILE = null; tpCreate = null; TEACHERS = []; myFull = null; clearTimeout(myShow);
+      document.getElementById('studentInfoBox').innerHTML = '';
       resetTeacherLogin_();
       document.getElementById('appScreen').style.display = 'none';
       document.getElementById('loginScreen').style.display = 'flex';
@@ -2485,6 +2567,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       if (/เข้าสู่ระบบ|เซสชัน|สิทธิ์/.test(err.message)) {
         alert(err.message + ' กรุณาเข้าสู่ระบบใหม่');
         document.body.classList.remove('app-on');
+        myFull = null;
         TOKEN = null; ROLE = null; MYCLASS = []; MCSEL = {}; ASKED_NEW = false; TPROFILE = null; closeFloat_();
         document.querySelectorAll('.modal-overlay.active').forEach(function (m) { m.classList.remove('active'); });
         sessionStorage.clear();
@@ -2972,14 +3055,16 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     document.getElementById('btnAddIdYes').addEventListener('click', function () { addIdAsked = document.getElementById('addRealId').value.trim(); document.getElementById('addIdAsk').style.display = 'none'; });
     document.getElementById('btnAddIdNo').addEventListener('click', function () { document.getElementById('addRealId').value = ''; addIdAsked = ''; document.getElementById('addIdAsk').style.display = 'none'; });
 
+    const addId8 = digitBoxes_(el_('addId8'), 8), editId8 = digitBoxes_(el_('editId8'), 8), pubRegId8 = digitBoxes_(el_('pubRegId8'), 8);
     document.getElementById('btnAddStudent').addEventListener('click', function () {
       const grade = (ROLE === 'teacher' && MY_SCOPE) ? MY_SCOPE.grade : document.getElementById('addGrade').value;
       const room = (ROLE === 'teacher' && MY_SCOPE) ? MY_SCOPE.room : document.getElementById('addRoom').value;
       const phone = document.getElementById('addPhone').value.trim();
       if (!grade || !room) { showMsg('addMsg', 'กรุณาเลือก ระดับชั้น และ ห้อง ให้ครบ', 'error'); return; }
       if (!phone) { showMsg('addMsg', 'กรุณากรอกเบอร์โทรนักเรียน (ใช้เป็นพาสเวอร์ดล็อกอิน)', 'error'); return; }
+      if (addId8.value() && addId8.value().length !== 8) { showMsg('addMsg', 'เลขบัตรประชาชน 8 ตัวสุดท้ายยังใส่ไม่ครบ', 'error'); return; }
       const info = {
-        grade: grade, room: room, phone: phone, realId: document.getElementById('addRealId').value.trim(),
+        id8: addId8.value(), grade: grade, room: room, phone: phone, realId: document.getElementById('addRealId').value.trim(),
         customValues: collectCustomFieldValues('addCustomFieldsWrap')
       };
       const btn = document.getElementById('btnAddStudent');
@@ -2990,7 +3075,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
           showMsg('addMsg', 'บันทึกสำเร็จ! รหัสชั่วคราว: ' + res.tempId + ' — ไปอัปโหลดรูปได้ที่แท็บ "จัดการรูปภาพ" และกำหนดรหัสจริงได้ที่แท็บ "จัดการข้อมูล"', 'success');
           renderCustomFieldInputs('addCustomFieldsWrap', formFields.filter(fieldIsInline), {});
           document.getElementById('addPhone').value = '';
-          document.getElementById('addRealId').value = ''; addIdAsked = '';
+          document.getElementById('addRealId').value = ''; addIdAsked = ''; addId8.clear();
           if (ROLE !== 'teacher') {
             document.getElementById('addGrade').value = '';
             document.getElementById('addRoom').value = '';
@@ -3230,7 +3315,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     let svStudent = null;
     /** รายการข้อมูลทุกช่องของนักเรียน: [{sec} | {label, value}] ใช้ทั้งบนจอและบนกระดาษ */
     function studentRows_(s) {
-      const out = [{ label: 'รหัสนักเรียนจริง', value: s.realId || '-' }, { label: 'รหัสชั่วคราว', value: s.tempId }, { label: 'ชั้น / ห้อง', value: s.grade + ' / ' + s.room }, { label: 'เบอร์โทรนักเรียน', value: s.phone || '-' }];
+      const out = [{ label: 'รหัสนักเรียนจริง', value: s.realId || '-' }, { label: 'รหัสชั่วคราว', value: s.tempId }, { label: 'ชั้น / ห้อง', value: s.grade + ' / ' + s.room }, { label: 'เบอร์โทรนักเรียน', value: s.phone || '-' }, { label: 'เลขบัตรประชาชน', value: s.idMasked || 'ยังไม่ได้ใส่' }];
       let sec = '';
       formFields.filter(fieldIsInline).forEach(function (f) {
         if ((f.section || '') !== sec) { sec = f.section || ''; if (sec) out.push({ sec: sec }); }
@@ -3430,7 +3515,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     let exBusy = false, printUrls = [];
     async function runExport_(btn, msgId, list, o, how) {
       if (exBusy || !list.length) return;
-      exBusy = true; const label = btn.textContent, box = document.getElementById(msgId), step = function (t) { box.innerHTML = '<div class="msg">' + escapeHtml(t) + '</div>'; };
+      exBusy = true; const label = btn.textContent, box = document.getElementById(msgId), bz = busy_('กำลังเตรียม...'), step = function (t) { bz.text(t); };
       btn.disabled = true; step('กำลังเตรียม...');
       try {
         if (document.fonts && document.fonts.load) await Promise.race([Promise.all([document.fonts.load('400 20px Sarabun', 'กขค'), document.fonts.load('700 20px Sarabun', 'กขค')]), new Promise(function (r) { setTimeout(r, 4000); })]).catch(function () {});
@@ -3439,6 +3524,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
           const b = await new Promise(function (r) { pg.c.toBlob(r, 'image/jpeg', 0.9); }); if (!b) throw new Error('สร้างหน้ากระดาษไม่สำเร็จ ลองเลือกจำนวนน้อยลง');
           pages.push({ w: pg.c.width, h: pg.c.height, blob: b }); pg.c.width = pg.c.height = 1;   // คืนหน่วยความจำทันที
         }, step);
+        if (how !== 'pdf') bz.end();
         if (how === 'pdf') {
           for (const p of pages) p.data = new Uint8Array(await p.blob.arrayBuffer());
           const s = list[0], base = list.length === 1 && o.mode === 'person' ? s.activeCode + ' ' + formFields.filter(function (f) { return f.isName && f.label.indexOf('คำนำหน้า') === -1; }).map(function (f) { return (s.customFields || {})[f.id] || ''; }).join(' ') : (o.title || 'รายชื่อนักเรียน');
@@ -3446,7 +3532,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
           box.innerHTML = '<div class="msg success">ดาวน์โหลด PDF แล้ว ' + pages.length + ' หน้า</div>';
         } else { await printPages_(pages); box.innerHTML = ''; }
       } catch (e) { if (!handleAuthError(e)) fpMsg_(msgId, 'ไม่สำเร็จ: ' + e.message); }
-      btn.disabled = false; btn.textContent = label; exBusy = false;
+      bz.end(); btn.disabled = false; btn.textContent = label; exBusy = false;
     }
     async function printPages_(pages) {
       let root = document.getElementById('printRoot'); if (root) root.remove();
@@ -3467,9 +3553,10 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     function b64Bytes_(b64) { const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
     function downloadOnePhoto(id, btn, msgId) {
       btn.disabled = true;
+      const bz = busy_('กำลังดาวน์โหลดรูป...');
       callApi('getStudentPhotoFile', [TOKEN, id]).then(function (r) { saveBlob_(new Blob([b64Bytes_(r.base64)], { type: r.mime }), r.filename); })
         .catch(function (e) { if (!handleAuthError(e)) showMsg(msgId || 'mcMsg', e.message, 'error'); })
-        .then(function () { btn.disabled = false; });
+        .then(function () { bz.end(); btn.disabled = false; });
     }
     /** รวมหลายไฟล์เป็น ZIP ในเครื่อง (รูปไม่บีบอัดซ้ำ ชื่อไฟล์ภาษาไทยได้) — ไม่ติดขีดจำกัดขนาดไฟล์ของเซิร์ฟเวอร์ */
     function makeZip_(files) {
@@ -3498,13 +3585,14 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       if (!list.length) { showMsg('mcMsg', 'นักเรียนที่เลือกยังไม่มีรูป', 'error'); return; }
       if (list.length === 1) { downloadOnePhoto(list[0].id, btn); return; }
       btn.disabled = true; let done = 0; const files = [], fails = [], names = {};
-      const show = function () { btn.textContent = done + '/' + list.length; }; show();
+      const bz = busy_('กำลังดาวน์โหลดรูป...'), show = function () { bz.text('กำลังดาวน์โหลดรูป ' + done + '/' + list.length); }; show();
       await Promise.all(list.map(function (s) {
         return callApi('getStudentPhotoFile', [TOKEN, s.id]).then(function (r) {
           let n = r.filename; while (names[n]) n = n.replace(/(\.[^.]+)$/, '_$1'); names[n] = 1;
           files.push({ name: n, data: b64Bytes_(r.base64) });
         }).catch(function (e) { fails.push(s.activeCode + ' (' + e.message + ')'); }).then(function () { done++; show(); });
       }));
+      bz.end();
       if (files.length) { files.sort(function (a, b) { return a.name < b.name ? -1 : 1; }); saveBlob_(makeZip_(files), 'รูปนักเรียน' + (MY_SCOPE ? ' ' + MY_SCOPE.grade + ' ห้อง ' + MY_SCOPE.room : '') + '.zip'); }
       showMsg('mcMsg', 'ดาวน์โหลดแล้ว ' + files.length + ' รูป' + (sel.length > list.length ? ' (อีก ' + (sel.length - list.length) + ' คนยังไม่มีรูป)' : '') + (fails.length ? ' / ไม่สำเร็จ ' + fails.length + ': ' + fails.join(', ') : ''), fails.length ? 'error' : 'success');
       btn.disabled = false; btn.textContent = label;
@@ -3738,7 +3826,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       const id = s.id;
       currentEditId = id;
       document.getElementById('editStudentLabel').textContent = s.activeCode;
-      document.getElementById('editPhone').value = s.phone;
+      document.getElementById('editPhone').value = s.phone; editId8.clear();
+      el_('editIdNow').textContent = s.idMasked ? '(' + s.idMasked + ')' : '(ยังไม่ได้ใส่)';
       document.getElementById('editRealId').value = s.realId;
       document.getElementById('editPhotoPreviewWrap').innerHTML =
         (s.photoUrl ? '<img class="photo-preview" id="editPhotoPreview" src="' + s.photoUrl + '">' : '<div class="photo-preview" id="editPhotoPreview"></div>') +
@@ -3860,7 +3949,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       if (!currentEditId) return;
       const phoneVal = document.getElementById('editPhone').value.trim();
       const customValues = collectCustomFieldValues('editCustomFieldsWrap');
-      const info = { phone: phoneVal, customValues: customValues, confirm: ROLE === 'teacher' };
+      const info = { phone: phoneVal, customValues: customValues, confirm: ROLE === 'teacher', id8: editId8.value() };
+      if (info.id8 && info.id8.length !== 8) { showMsg('editMsg', 'เลขบัตรประชาชน 8 ตัวสุดท้ายยังใส่ไม่ครบ', 'error'); return; }
       const btn = document.getElementById('btnSaveEdit');
       btn.disabled = true; btn.textContent = 'กำลังบันทึก...';
       google.script.run
@@ -3868,6 +3958,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
           btn.disabled = false; btn.textContent = saveEditLabel_();
           const old = lastSearchResults.concat(photoListCache, MYCLASS).filter(function (x) { return x.id === currentEditId; })[0] || {};
           const upd = { phone: phoneVal, customFields: Object.assign({}, old.customFields, customValues) };
+          if (info.id8) upd.idMasked = 'xxxxx-xxxx-' + info.id8.slice(4);
           if (res && res.confirmed) upd.confirmedAt = 'เมื่อสักครู่';
           updateSearchCache(currentEditId, upd);
           closeEditModal();
@@ -4642,37 +4733,59 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         .getMyInfo(TOKEN);
     }
 
+    const LOCK_TEXT = 'ครูที่ปรึกษา แอดมิน เป็นผู้แก้ให้ได้ กรุณาติดต่อหากต้องการแก้ไข';
+    let myFull = null, myShow = null;            // ข้อมูลเต็ม มีเฉพาะหลังใส่เลขบัตร 8 ตัวแล้ว
+    function lockNotice_(label) { float_('แก้ไข' + label + 'เองไม่ได้', escapeHtml(LOCK_TEXT), []); el_('floatAsk').classList.add('mid'); }
+    function studentUnlock_(title, then) {
+      if (myFull) { then(); return; }
+      askDigits_({ title: title, n: 8, text: 'กรุณาใส่เลขบัตรประชาชน 8 ตัวสุดท้ายของท่าน', submit: function (v) { return callApi('studentUnlock', [TOKEN, v]); }, done: function (r) { myFull = r; closeDigits_(); then(); } });
+    }
+    /** หน้าข้อมูลของนักเรียน: ดูอย่างเดียว เบอร์กับเลขบัตรถูกบัง — แก้ไขได้หลังใส่เลขบัตร 8 ตัว */
     function renderMyInfo(s) {
-      const box = document.getElementById('studentInfoBox');
-      box.innerHTML =
-        (s.photoUrl ? '<img class="photo-preview" src="' + s.photoUrl + '">' : '<div class="photo-preview"></div>') +
-        '<p>รหัสนักเรียน: ' + bothCodesFor(s) + ' &nbsp; สถานะรูป: ' + statusBadge(s) + '</p>' +
-        '<p>ระดับชั้น/ห้อง: ' + escapeHtml(s.grade + ' / ' + s.room) + '</p>' +
-        '<div class="hint">แก้ไขข้อมูลของตัวเองได้ทั้งหมด ยกเว้นรูป/รหัสชั่วคราว/ชั้น/ห้อง (ติดต่อครูที่ปรึกษาหรือแอดมินถ้าต้องการเปลี่ยน)</div>' +
-        '<div class="divider"></div>' +
-        '<label>เบอร์โทร (ใช้เป็นรหัสผ่านล็อกอินของฉันด้วย)</label>' +
-        '<input id="myPhone" value="' + escapeHtml(s.phone) + '">' +
-        '<div class="divider"></div>' +
-        '<div id="myCustomFieldsWrap"></div>' +
-        '<br><button class="btn" id="btnSaveMyPhone">บันทึกข้อมูล</button>';
-
+      myFull = null; clearTimeout(myShow);
+      const box = document.getElementById('studentInfoBox'), rows = [
+        { t: 'รหัสนักเรียนจริง', v: s.realId || 'ยังไม่มี', lock: 1 }, { t: 'รหัสชั่วคราว', v: s.tempId, lock: 1 }, { t: 'ชั้น / ห้อง', v: s.grade + ' / ' + s.room, lock: 1 },
+        { t: 'Password (เบอร์โทร)', v: s.phone || '-', pw: 1 }, { t: 'เลขบัตรประชาชน', v: s.idMasked || 'ยังไม่ได้ใส่', lock: 1 }];
+      let sec = '';
+      formFields.filter(fieldIsInline).forEach(function (f) { if ((f.section || '') !== sec) { sec = f.section || ''; if (sec) rows.push({ sec: sec }); } rows.push({ t: f.label, v: String(s.customFields[f.id] || '-') }); });
+      box.innerHTML = (s.fileId ? '<img class="sv-photo" id="myPhoto" alt="รูปของฉัน" src="' + thumb_(s.fileId, 1000) + '">' : '<div class="sv-photo" id="myPhoto" style="height:110px;min-height:0;display:flex;align-items:center;justify-content:center;color:#475569;">ยังไม่มีรูป</div>') +
+        '<h3 style="text-align:center;margin:12px 0 0;">' + escapeHtml(fullNameOf_(s.customFields) || s.activeCode) + '</h3><table class="sv-tb me" id="myTable"></table><br><button class="btn full" type="button" id="btnMyEdit">✏️ แก้ไขข้อมูล</button>';
+      const tb = document.getElementById('myTable');
+      rows.forEach(function (r) {
+        const tr = document.createElement('tr');
+        if (r.sec) { tr.innerHTML = '<td class="sec" colspan="2"></td>'; tr.firstChild.textContent = r.sec; tb.appendChild(tr); return; }
+        tr.innerHTML = '<td></td><td><span></span></td>'; tr.children[0].textContent = (r.lock ? '🔒 ' : '') + r.t; tr.querySelector('span').textContent = r.v;
+        if (r.pw) {
+          const b = document.createElement('button'), sp = tr.querySelector('span'); b.type = 'button'; b.className = 'btn small secondary'; b.id = 'btnMySeePw'; b.textContent = '👁 ดู'; b.style.marginLeft = '8px'; sp.id = 'myPw';
+          b.addEventListener('click', function (e) {
+            e.stopPropagation(); clearTimeout(myShow);
+            const hide = function () { sp.textContent = r.v; b.textContent = '👁 ดู'; };
+            if (b.textContent === 'ซ่อน') { hide(); return; }
+            studentUnlock_('ดู password', function () { sp.textContent = myFull.phone; b.textContent = 'ซ่อน'; myShow = setTimeout(hide, 30000); });
+          });
+          tr.children[1].appendChild(b);
+        }
+        tr.addEventListener('click', function () { if (r.lock) lockNotice_(r.t); else studentUnlock_('แก้ไขข้อมูล', editMyInfo_); });
+        tb.appendChild(tr);
+      });
+      document.getElementById('myPhoto').addEventListener('click', function () { lockNotice_('รูป'); });
+      document.getElementById('btnMyEdit').addEventListener('click', function () { studentUnlock_('แก้ไขข้อมูล', editMyInfo_); });
+    }
+    function editMyInfo_() {
+      const s = myFull, box = document.getElementById('studentInfoBox'); clearTimeout(myShow); closeFloat_();
+      const lk = function (t, v) { return '<div><label>🔒 ' + t + '</label><input class="lock-in" readonly data-t="' + t + '" value="' + escapeHtml(v) + '"></div>'; };
+      box.innerHTML = '<div class="row-one">' + lk('รหัสนักเรียนจริง', s.realId || 'ยังไม่มี') + lk('รหัสชั่วคราว', s.tempId) + '</div><div class="row-one">' + lk('ชั้น / ห้อง', s.grade + ' / ' + s.room) + lk('เลขบัตรประชาชน', s.idMasked) + '</div>' +
+        '<label>เบอร์โทร (ใช้เป็น password)</label><input id="myPhone" type="tel" value="' + escapeHtml(s.phone) + '"><div class="divider"></div><div id="myCustomFieldsWrap"></div>' +
+        '<div class="row-one" style="margin-top:12px;"><div><button class="btn secondary full" type="button" id="btnMyCancel">ยกเลิก</button></div><div><button class="btn full" type="button" id="btnSaveMyPhone">บันทึกข้อมูล</button></div></div>';
       renderCustomFieldInputs('myCustomFieldsWrap', formFields.filter(fieldIsInline), s.customFields);
-
+      box.querySelectorAll('.lock-in').forEach(function (i) { i.addEventListener('click', function () { i.blur(); lockNotice_(i.dataset.t); }); });
+      document.getElementById('btnMyCancel').addEventListener('click', loadMyInfo);
       document.getElementById('btnSaveMyPhone').addEventListener('click', function () {
         const phone = document.getElementById('myPhone').value.trim();
-        const customValues = collectCustomFieldValues('myCustomFieldsWrap');
-        const btn = document.getElementById('btnSaveMyPhone');
-        btn.disabled = true; btn.textContent = 'กำลังบันทึก...';
-        google.script.run
-          .withSuccessHandler(function () {
-            btn.disabled = false; btn.textContent = 'บันทึกข้อมูล';
-            showMsg('studentMsg', 'บันทึกข้อมูลสำเร็จ', 'success');
-          })
-          .withFailureHandler(function (err) {
-            btn.disabled = false; btn.textContent = 'บันทึกข้อมูล';
-            if (!handleAuthError(err)) showMsg('studentMsg', 'เกิดข้อผิดพลาด: ' + err.message, 'error');
-          })
-          .updateStudentInfo(TOKEN, MY_ID, { phone: phone, customValues: customValues });
+        if (!/^0\d{8,9}$/.test(phone.replace(/[^0-9]/g, ''))) { showMsg('studentMsg', 'เบอร์โทรต้องขึ้นต้นด้วย 0 และมี 9-10 หลัก', 'error'); window.scrollTo(0, 0); return; }
+        callApi('updateStudentInfo', [TOKEN, MY_ID, { phone: phone, customValues: collectCustomFieldValues('myCustomFieldsWrap') }])
+          .then(function () { showMsg('studentMsg', 'บันทึกข้อมูลสำเร็จ', 'success'); window.scrollTo(0, 0); loadMyInfo(); })
+          .catch(function (e) { if (!handleAuthError(e)) { showMsg('studentMsg', 'เกิดข้อผิดพลาด: ' + e.message, 'error'); window.scrollTo(0, 0); } });
       });
     }
 
@@ -5065,7 +5178,10 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     // ---- ลิงก์หน้า login: คิวอาร์โค้ด + ติดตั้งแอป (PWA) ----
     let deferredInstallPrompt = null;
     window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferredInstallPrompt = e; });
-    window.addEventListener('appinstalled', function () { deferredInstallPrompt = null; showInstallHow_(); });
+    window.addEventListener('appinstalled', function () {
+      deferredInstallPrompt = null; openQrInstall_(true);     // แจ้งกลางจอว่าติดตั้งแล้ว
+      document.getElementById('qrInstallHow').innerHTML = '<div class="msg success">✅ ติดตั้งแอปเรียบร้อยแล้ว<br>เปิดใช้งานได้จากไอคอน DATA-STC.SCHOOL บนหน้าจอเครื่อง</div>';
+    });
     function appUrl_() { return location.origin + location.pathname.replace(/index\.html$/, ''); }
     function isStandalone_() { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true; }
     function isIos_() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
@@ -5155,7 +5271,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     }
 
     document.getElementById('btnOpenPublicRegister').addEventListener('click', function () {
-      resetPubRegToFormView();
+      resetPubRegToFormView(); pubRegId8.clear();
       document.getElementById('publicRegisterModal').classList.add('active');
       fillSelect(document.getElementById('pubRegGrade'), gradeOptions, null);
       fillSelect(document.getElementById('pubRegRoom'), roomOptions, null);
@@ -5215,6 +5331,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       const room = document.getElementById('pubRegRoom').value;
       const phone = document.getElementById('pubRegPhone').value.trim();
       if (!grade || !room || !phone) { showMsg('pubRegMsg', 'กรุณากรอกระดับชั้น ห้อง และเบอร์โทร ให้ครบ', 'error'); return; }
+      if (pubRegId8.value().length !== 8) { showMsg('pubRegMsg', 'กรุณาใส่เลขบัตรประชาชน 8 ตัวสุดท้ายให้ครบ', 'error'); el_('publicRegisterModal').querySelector('.modal-box').scrollTop = 0; return; }
       const customValues = collectCustomFieldValues('pubRegCustomFieldsWrap');
       const claimedId = document.getElementById('pubRegRealId').value.trim();
       const btn = document.getElementById('btnSubmitPublicRegister');
@@ -5234,7 +5351,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
           }
           showMsg('pubRegMsg', err.message, 'error');
         })
-        .publicRegisterStudent(grade, room, phone, customValues, claimedId);
+        .publicRegisterStudent(grade, room, phone, customValues, claimedId, pubRegId8.value());
     });
 
     // ===================================================================
