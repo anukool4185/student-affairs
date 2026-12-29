@@ -84,6 +84,8 @@
     .cfi { transition: opacity .6s ease, max-height .6s ease, margin .6s ease, padding .6s ease; }
     .cfi.fade { opacity: 0; max-height: 0 !important; margin: 0; padding-top: 0; padding-bottom: 0; overflow: hidden; }
     body:not(.app-on) #mobileBottomNav { display: none !important; }   /* หน้าเข้าระบบไม่มีเมนูล่าง */
+    /* จอกว้างแต่เตี้ย/แท็บเล็ต (เช่น มือถือแนวนอน): บีบแท็บบนให้พอดีจอ ไม่ต้องเลื่อน */
+    @media (min-width: 768px) and (max-width: 1100px) { #tabNav { padding-left: 6px; padding-right: 6px; } #tabNav button { min-width: 0; flex: 1 1 auto; padding-left: 8px; padding-right: 8px; font-size: 13px; } }
     /* หน้าเข้าระบบแบบแยกโหมด */
     .login-card { max-width: 420px; padding: 22px 16px; }
     .mode { border-radius: 14px; margin-bottom: 10px; overflow: hidden; border: 2px solid var(--mc); background: #fff; }
@@ -110,6 +112,10 @@
     .digits input { flex: 1 1 0; min-width: 0; width: auto !important; max-width: 40px; height: 42px; padding: 0 !important; margin: 0; text-align: center; font-size: 19px !important; font-weight: 700; border: 2px solid #94a3b8; border-radius: 7px; background: #fff; }
     .digits input:focus { border-color: var(--primary); }
     .digits input.on { border-color: #15803d; }
+    /* popup ใส่เลขบัตร: อยู่ด้านบนจอเสมอ แป้นพิมพ์โทรศัพท์จึงไม่บัง */
+    #digitModal { align-items: flex-start !important; padding: calc(56px + env(safe-area-inset-top)) 12px 12px !important; z-index: 210; }
+    #digitModal .modal-box { border-radius: 14px !important; padding: 18px 14px; }
+    @media (max-height: 480px) { #digitModal { padding-top: 8px !important; } }
     .pick-row { display: flex; gap: 6px; margin-top: 6px; align-items: stretch; }
     .pick-list .pick-row button { margin-top: 0; }
     .pick-list .pick-row button:first-child { flex: 1 1 0; min-width: 0; }
@@ -256,7 +262,8 @@
       border-top: 2px solid transparent; transition: color 0.15s;
     }
     .mob-nav-item .mob-icon { font-size: 20px; line-height: 1; }
-    .mob-nav-item .mob-label { font-size: 10px; }
+    .mob-nav-item .mob-label { font-size: 10px; white-space: nowrap; }
+    #mobileBottomNav.few .mob-nav-item { min-width: 0; flex: 1 1 auto; padding-left: 1px; padding-right: 1px; }   /* ไม่เกิน 6 เมนู: พอดีจอ ไม่ต้องเลื่อน */
     .mob-nav-item.active { color: var(--primary); border-top-color: var(--primary); }
     .mob-nav-item.has-badge { position: relative; }
     .mob-nav-item.has-badge::after {
@@ -399,7 +406,7 @@
 <meta name="apple-mobile-web-app-title" content="DATA-STC.SCHOOL">
 <meta name="application-name" content="DATA-STC.SCHOOL">
 <script>
-var APP_VERSION='1.5.2', APP_VERSION_DATE='29/12/2569';
+var APP_VERSION='1.5.3', APP_VERSION_DATE='29/12/2569';
 document.addEventListener('DOMContentLoaded',function(){
   var t='เวอร์ชัน '+APP_VERSION+' ('+APP_VERSION_DATE+')';
   document.querySelectorAll('.app-version').forEach(function(e){e.textContent=t;});
@@ -1390,13 +1397,18 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       student: 'ของฉัน', studentMessage: 'ส่งข้อความ', company: 'ดาวน์โหลด', account: 'บัญชี'
     };
 
+    // ชื่อเมนูเฉพาะฝั่งครู (แอดมินใช้ชื่อเดิม)
+    const TEACHER_TAB_NAMES = { register: 'เพิ่มนักเรียน', photos: 'เพิ่มรูปให้ นร.', myRequests: 'ถาม admin' };
+    function tabName_(tab, map) { return (ROLE === 'teacher' && TEACHER_TAB_NAMES[tab]) || map[tab] || tab; }
+
     function buildMobileNav(tabs) {
       const nav = document.getElementById('mobileBottomNav');
       if (!nav) return;
+      nav.classList.toggle('few', tabs.length <= 6);
       nav.innerHTML = tabs.map(function (tab) {
         return '<button class="mob-nav-item" data-tab="' + tab + '" onclick="switchTab(\'' + tab + '\')">' +
           '<span class="mob-icon">' + (TAB_ICONS[tab] || '•') + '</span>' +
-          '<span class="mob-label">' + (TAB_SHORT[tab] || tab) + '</span>' +
+          '<span class="mob-label">' + tabName_(tab, TAB_SHORT) + '</span>' +
           '</button>';
       }).join('');
     }
@@ -2432,7 +2444,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       const tabs = ROLE_TABS[ROLE] || [];
       tabs.forEach(function (tab, i) {
         const btn = document.createElement('button');
-        btn.textContent = TAB_LABELS[tab];
+        btn.textContent = tabName_(tab, TAB_LABELS);
         btn.dataset.tab = tab;
         if (i === 0) btn.classList.add('active');
         btn.addEventListener('click', function () { switchTab(tab); });
@@ -3232,7 +3244,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         TPROFILE = p; if (!p) return null;
         card.style.display = ''; pw.style.display = 'none';
         document.getElementById('tpBody').innerHTML = '<p><b>' + escapeHtml(p.name) + '</b><br>ที่ปรึกษา ' + escapeHtml(p.grade + ' ห้อง ' + p.room) + '<br>Password <b id="tpPw" style="letter-spacing:1px;">' + escapeHtml(p.passwordMasked) + '</b> <button class="btn small secondary" type="button" id="btnTpSeePw">👁 ดู</button><br>เลขบัตรประชาชน ' + escapeHtml(p.idMasked) + '</p>' +
-          '<p class="hint">ถ้าข้อมูลไม่ถูกต้อง แจ้งแอดมินให้แก้ไขได้ที่เมนู "คำขอ"</p><div class="divider"></div><b>ลายนิ้วมือที่ตั้งไว้</b>' +
+          '<p class="hint">ถ้าข้อมูลไม่ถูกต้อง แจ้งแอดมินให้แก้ไขได้ที่เมนู "ถาม admin"</p><div class="divider"></div><b>ลายนิ้วมือที่ตั้งไว้</b>' +
           (p.keys.length ? p.keys.map(function (k) { return '<div style="display:flex;align-items:center;gap:8px;margin-top:6px;"><span style="flex:1;">👆 ' + escapeHtml(k.device) + (myKeys_().indexOf(k.id) !== -1 ? ' (เครื่องนี้)' : '') + ' <span class="hint">' + escapeHtml(k.at) + '</span></span><button class="btn small danger" onclick="removePasskey_(\'' + escapeJs(k.id) + '\', this)">ลบ</button></div>'; }).join('') : '<p class="hint">ยังไม่ได้ตั้ง</p>') +
           (deviceHasKey_(p) || !fpSupported_() ? '' : '<br><button class="btn small" type="button" onclick="addPasskeyHere_(\'tpMsg\', this)">👆 ตั้งลายนิ้วมือเครื่องนี้</button>');
         const see = document.getElementById('btnTpSeePw'), pwEl = document.getElementById('tpPw');
