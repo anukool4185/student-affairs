@@ -112,6 +112,30 @@
     .digits input { flex: 1 1 0; min-width: 0; width: auto !important; max-width: 40px; height: 42px; padding: 0 !important; margin: 0; text-align: center; font-size: 19px !important; font-weight: 700; border: 2px solid #94a3b8; border-radius: 7px; background: #fff; }
     .digits input:focus { border-color: var(--primary); }
     .digits input.on { border-color: #15803d; }
+    #floatAsk { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom)); width: min(420px, calc(100% - 20px)); box-sizing: border-box; z-index: 150; background: #fff; border: 2px solid #15803d; border-radius: 14px; padding: 14px; box-shadow: 0 10px 34px rgba(15,23,42,.35); max-height: 60vh; overflow-y: auto; }
+    @media (max-width: 767px) { #floatAsk { bottom: calc(var(--bn-h) + 10px + env(safe-area-inset-bottom)); } }
+    #floatAsk h3 { margin: 0 34px 6px 0; font-size: 16px; }
+    #floatAsk .x { position: absolute; right: 6px; top: 6px; width: 38px; height: 38px; border: 0; background: none; font-size: 18px; cursor: pointer; }
+    #floatAsk .acts { display: flex; gap: 6px; margin-top: 10px; }
+    #floatAsk .acts button { flex: 1 1 0; min-width: 0; padding: 9px 4px; }
+    .mc-bar { display: flex; gap: 6px; align-items: center; margin-top: 8px; }
+    .mc-bar label { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; white-space: nowrap; overflow: hidden; }
+    .mc-bar button { flex: 0 0 auto; white-space: nowrap; padding: 7px 9px; }
+    .mc-ck { width: 40px; padding: 0 !important; }
+    .mc-ck label { display: flex; align-items: center; justify-content: center; width: 40px; height: 42px; margin: 0; cursor: pointer; }
+    .mc-ck input, .mc-bar input { width: 20px !important; height: 20px; min-width: 20px; margin: 0; }
+    #svModal .modal-box { overflow-anchor: none; }
+    .sv-photo { display: block; width: 100%; height: 46vh; min-height: 200px; object-fit: contain; border-radius: 12px; background: #e2e8f0; }
+    .sv-tb { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+    .sv-tb td { border: 1px solid var(--border); padding: 7px 9px; vertical-align: top; overflow-wrap: anywhere; }
+    .sv-tb td:first-child { width: 38%; background: #f8fafc; color: #475569; font-weight: 600; }
+    .sv-tb td.sec { background: #dcfce7; color: #166534; width: auto; }
+    .ex-cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 4px 8px; margin: 6px 0; }
+    .ex-cols label, .ex-mode label { display: flex; align-items: center; gap: 6px; font-size: 14px; margin: 0; min-height: 30px; }
+    .ex-cols input, .ex-mode input { width: 18px !important; height: 18px; flex: 0 0 auto; margin: 0; }
+    .ex-chip { display: inline-flex; align-items: center; gap: 4px; background: #dcfce7; color: #166534; border-radius: 999px; padding: 3px 4px 3px 11px; margin: 4px 4px 0 0; font-size: 13px; max-width: 100%; box-sizing: border-box; overflow-wrap: anywhere; }
+    .ex-chip button { border: 0; background: none; font-size: 15px; cursor: pointer; padding: 4px 8px; color: #166534; }
+    #printRoot { display: none; }
     /* popup ใส่เลขบัตร: อยู่ด้านบนจอเสมอ แป้นพิมพ์โทรศัพท์จึงไม่บัง */
     #digitModal { align-items: flex-start !important; padding: calc(56px + env(safe-area-inset-top)) 12px 12px !important; z-index: 210; }
     #digitModal .modal-box { border-radius: 14px !important; padding: 18px 14px; }
@@ -397,6 +421,12 @@
     }
 
     @media print {
+      body.printing-pages > *:not(#printRoot) { display: none !important; }
+      body.printing-pages, body.printing-pages #printRoot, body.printing-pages #printRoot * { visibility: visible !important; }
+      body.printing-pages { background: #fff; }
+      body.printing-pages #printRoot { display: block !important; }
+      #printRoot img { display: block; width: 100%; page-break-after: always; break-after: page; }
+      #printRoot img:last-child { page-break-after: auto; break-after: auto; }
       body * { visibility: hidden; }
       .print-target, .print-target * { visibility: visible; }
       .print-target { position: absolute; top: 0; left: 0; width: 100%; }
@@ -406,7 +436,7 @@
 <meta name="apple-mobile-web-app-title" content="DATA-STC.SCHOOL">
 <meta name="application-name" content="DATA-STC.SCHOOL">
 <script>
-var APP_VERSION='1.5.3', APP_VERSION_DATE='29/12/2569';
+var APP_VERSION='1.6.0', APP_VERSION_DATE='29/12/2569';
 document.addEventListener('DOMContentLoaded',function(){
   var t='เวอร์ชัน '+APP_VERSION+' ('+APP_VERSION_DATE+')';
   document.querySelectorAll('.app-version').forEach(function(e){e.textContent=t;});
@@ -789,6 +819,49 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     </div>
   </div>
 
+  <!-- ============ POPUP: ดูข้อมูลนักเรียน (อ่านอย่างเดียว) ============ -->
+  <div class="modal-overlay" id="svModal">
+    <div class="modal-box" style="max-width:520px;">
+      <button class="modal-close" id="btnCloseSv" type="button" title="ปิด" style="z-index:2;background:#fff;border-radius:50%;">✕</button>
+      <div id="svBody"></div>
+      <div id="svMsg"></div>
+      <div class="row-one" style="margin-top:12px;">
+        <div><button class="btn full" type="button" id="btnSvPrint">🖨 พิมพ์</button></div>
+        <div><button class="btn full" type="button" id="btnSvPdf">📄 PDF</button></div>
+        <div id="svPhotoWrap"><button class="btn secondary full" type="button" id="btnSvPhoto">🖼 รูป</button></div>
+      </div>
+      <div style="text-align:center;margin-top:4px;"><button type="button" class="link-btn" id="btnSvEdit">✏️ แก้ไข/ยืนยันข้อมูลคนนี้</button></div>
+    </div>
+  </div>
+
+  <!-- ============ POPUP: พิมพ์ / PDF ============ -->
+  <div class="modal-overlay" id="exModal">
+    <div class="modal-box" style="max-width:520px;">
+      <button class="modal-close" id="btnCloseEx" type="button" title="ปิด">✕</button>
+      <h2>พิมพ์ / ดาวน์โหลด PDF</h2>
+      <p class="hint" id="exCount" style="margin-top:0;"></p>
+      <div class="ex-mode">
+        <label><input type="radio" name="exMode" value="table" checked> ตารางรายชื่อ (มีเส้นตาราง)</label>
+        <label><input type="radio" name="exMode" value="person"> ข้อมูลรายคน คนละหน้า พร้อมรูปใหญ่</label>
+      </div>
+      <div class="divider"></div>
+      <label>หัวกระดาษ</label>
+      <input id="exTitle" maxlength="120">
+      <div id="exColsWrap"><label style="margin-top:8px;">คอลัมน์ที่ต้องการ</label><div class="ex-cols" id="exCols"></div></div>
+      <label style="margin-top:8px;" id="exBlankLabel">เพิ่มคอลัมน์เอง (ช่องว่างไว้เขียน)</label>
+      <div style="display:flex;gap:6px;">
+        <input id="exBlank" maxlength="40" placeholder="เช่น ลายเซ็น, ส่งงาน, หมายเหตุ" style="flex:1;min-width:0;">
+        <button class="btn small" type="button" id="btnExAdd">+ เพิ่ม</button>
+      </div>
+      <div id="exBlanks"></div>
+      <div id="exMsg" style="margin-top:10px;"></div>
+      <div class="row-one" style="margin-top:12px;">
+        <div><button class="btn full" type="button" id="btnExPrint">🖨 พิมพ์</button></div>
+        <div><button class="btn full" type="button" id="btnExPdf">📄 ดาวน์โหลด PDF</button></div>
+      </div>
+    </div>
+  </div>
+
   <!-- ============ POPUP: ใส่เลขบัตรประชาชนทีละช่อง (ยืนยันเข้าระบบ 4 ตัว / ดู password 8 ตัว) ============ -->
   <div class="modal-overlay" id="digitModal">
     <div class="modal-box" style="max-width:420px;text-align:center;">
@@ -917,9 +990,11 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
           <h2 id="mcTitle">นักเรียนในที่ปรึกษา</h2>
           <div id="mcFpOffer" style="display:none;" class="msg"></div>
           <div class="hint" id="mcStats"></div>
-          <div class="filter-row" style="margin-top:6px;">
-            <div class="fq"><input id="mcQuery" placeholder="ค้นหาชื่อ/รหัส" aria-label="ค้นหา"></div>
-            <div class="fb"><button class="btn small" type="button" id="btnMcZip">⬇️ รูปทั้งห้อง</button></div>
+          <input id="mcQuery" placeholder="ค้นหาชื่อ/รหัส" aria-label="ค้นหา" style="margin-top:6px;">
+          <div class="mc-bar">
+            <label><input type="checkbox" id="mcAll"> <span id="mcSelText">ทั้งห้อง</span></label>
+            <button class="btn small" type="button" id="btnMcExport">🖨 พิมพ์ / PDF</button>
+            <button class="btn small secondary" type="button" id="btnMcZip">🖼 ดาวน์โหลดรูป</button>
           </div>
           <div id="mcMsg"></div>
           <div id="mcList" class="fit-box" style="margin-top:8px;"></div>
@@ -1371,6 +1446,10 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     let editingFieldId = null;
     let formFields = [];
     let MYCLASS = [];
+    let MCSEL = {};             // นักเรียนที่ติ๊กไว้ในห้องของฉัน
+    let ASKED_NEW = false;      // ถามเรื่องย้ายเข้า/เข้าใหม่แล้วในการล็อกอินครั้งนี้
+    let subTabSeq = 0;
+    let DATA_SUB = '';          // แท็บย่อยที่ให้เปิดเมื่อเข้าเมนูข้อมูล
     let LOGIN_MODE = '';
 
     const FIELD_TYPE_LABELS = {
@@ -2390,7 +2469,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       google.script.run.logout(TOKEN);
       sessionStorage.clear();
       TOKEN = null; ROLE = null; MY_SCOPE = null;
-      formFields = []; lastSearchResults = []; photoListCache = []; MYCLASS = [];
+      formFields = []; lastSearchResults = []; photoListCache = []; MYCLASS = []; MCSEL = {}; ASKED_NEW = false; closeFloat_();
       document.getElementById('mcList').innerHTML = '';
       document.querySelectorAll('.modal-overlay.active').forEach(function (m) { m.classList.remove('active'); });
       TPROFILE = null; tpCreate = null; TEACHERS = [];
@@ -2406,7 +2485,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       if (/เข้าสู่ระบบ|เซสชัน|สิทธิ์/.test(err.message)) {
         alert(err.message + ' กรุณาเข้าสู่ระบบใหม่');
         document.body.classList.remove('app-on');
-        TOKEN = null; ROLE = null; MYCLASS = []; TPROFILE = null;
+        TOKEN = null; ROLE = null; MYCLASS = []; MCSEL = {}; ASKED_NEW = false; TPROFILE = null; closeFloat_();
         document.querySelectorAll('.modal-overlay.active').forEach(function (m) { m.classList.remove('active'); });
         sessionStorage.clear();
         document.getElementById('appScreen').style.display = 'none';
@@ -2492,6 +2571,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     }
 
     function switchTab(tab) {
+      closeFloat_();
       document.querySelectorAll('#tabNav button').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === tab); });
       document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('active'); });
       const panel = document.getElementById('panel-' + tab);
@@ -2503,7 +2583,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       if (tab === 'announcements') loadAnnouncementsAdminList();
       if (tab === 'myClass') loadMyClass();
       if (tab === 'photos') loadPhotoTab();
-      if (tab === 'dataManage') switchSubTab('searchEdit');
+      if (tab === 'dataManage') { const sub = DATA_SUB; DATA_SUB = ''; if (sub) switchSubTab(sub); else if (ROLE === 'teacher') openTeacherData_(); else switchSubTab('searchEdit'); }
       if (tab === 'student') loadMyInfo();
       if (tab === 'account') loadAccountTab();
       if (tab === 'publish') { loadPendingList(); loadDataUpdatesList(); loadSendHistory(); }
@@ -2516,6 +2596,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       b.addEventListener('click', function () { switchSubTab(b.dataset.sub); });
     });
     function switchSubTab(sub) {
+      subTabSeq++;
       document.querySelectorAll('#dataManageSubnav button').forEach(function (b) { b.classList.toggle('active', b.dataset.sub === sub); });
       document.querySelectorAll('.subpanel').forEach(function (p) { p.classList.remove('active'); });
       const panel = document.getElementById('sub-' + sub);
@@ -3070,30 +3151,313 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     // ===================================================================
     // TAB: นักเรียนในที่ปรึกษา (ครู)
     // ===================================================================
+    /** บล็อกลอย: ไม่บังการทำงาน ปิดด้วย ✕ หรือปุ่มปิด */
+    function closeFloat_() { const f = document.getElementById('floatAsk'); if (f) f.remove(); }
+    function float_(title, html, acts) {
+      closeFloat_();
+      const d = document.createElement('div'); d.id = 'floatAsk'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', title);
+      d.innerHTML = '<button type="button" class="x" title="ปิด" aria-label="ปิด">✕</button><h3>' + escapeHtml(title) + '</h3><div style="font-size:14px;">' + html + '</div><div class="acts"></div>';
+      d.querySelector('.x').addEventListener('click', closeFloat_);
+      acts.concat([['ปิด', null, 'secondary']]).forEach(function (a) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small ' + (a[2] || ''); b.textContent = a[0];
+        b.addEventListener('click', function () { closeFloat_(); if (a[1]) a[1](); });
+        d.querySelector('.acts').appendChild(b);
+      });
+      document.body.appendChild(d);
+    }
     function loadMyClass() {
       const box = document.getElementById('mcList');
       if (!MYCLASS.length) box.innerHTML = '<div class="loading">กำลังโหลด...</div>';
       offerPasskey_();
+      if (!ASKED_NEW) {
+        ASKED_NEW = true;
+        float_('มีนักเรียนย้ายห้อง หรือเข้าใหม่ หรือไม่?', 'ถ้าไม่มี กดปิดได้เลย', [
+          ['➕ มีเข้าใหม่', function () { switchTab('register'); }],
+          ['🔁 มีย้ายห้อง', function () { DATA_SUB = 'move'; switchTab('dataManage'); }]
+        ]);
+      }
       callApi('listStudents', [TOKEN, {}]).then(function (list) { MYCLASS = list; renderMyClass(); })
         .catch(function (e) { if (!handleAuthError(e)) box.innerHTML = '<div class="msg error">' + escapeHtml(e.message) + '</div>'; });
     }
+    /** ครูกดเมนู "ข้อมูล": มีคนยังไม่มีรหัสจริง → แจ้งและเปิดแท็บยืนยันรหัสจริงให้, ครบแล้ว → ค้นหา/แก้ไขตามเดิม */
+    function openTeacherData_() {
+      const missing = function () { return MYCLASS.filter(function (s) { return !s.realId; }); };
+      const go = function () {
+        const m = missing();
+        switchSubTab('confirm');
+        float_('ยังไม่มีรหัสจริง ' + m.length + ' คน', 'กรุณาใส่รหัสจริงแล้วกดบันทึกในแท็บนี้<div class="hint" style="margin-top:4px;">' + m.slice(0, 8).map(function (s) { return escapeHtml(fullNameOf_(s.customFields) || s.tempId); }).join(', ') + (m.length > 8 ? ' และอีก ' + (m.length - 8) + ' คน' : '') + '</div>', []);
+      };
+      if (missing().length) { go(); return; }
+      switchSubTab('searchEdit');
+      const seq = subTabSeq;
+      callApi('listStudents', [TOKEN, {}]).then(function (list) {
+        MYCLASS = list;
+        if (missing().length && seq === subTabSeq && document.getElementById('panel-dataManage').classList.contains('active') && !document.querySelector('.modal-overlay.active')) go();
+      }).catch(function () { /* แท็บค้นหาแจ้งปัญหาเองอยู่แล้ว */ });
+    }
+    function mcVisible_() {
+      const q = document.getElementById('mcQuery').value.trim().toLowerCase();
+      return MYCLASS.filter(function (s) { return !q || [s.realId, s.tempId, s.phone, fullNameOf_(s.customFields)].join(' ').toLowerCase().indexOf(q) !== -1; });
+    }
+    function mcSelected_() { return MYCLASS.filter(function (s) { return MCSEL[s.id]; }); }
+    function mcSyncSel_() {
+      const vis = mcVisible_(), n = mcSelected_().length, all = document.getElementById('mcAll'), on = vis.filter(function (s) { return MCSEL[s.id]; }).length;
+      all.checked = vis.length > 0 && on === vis.length; all.indeterminate = on > 0 && on < vis.length;
+      document.getElementById('mcSelText').textContent = n ? 'เลือก ' + n + ' คน' : (document.getElementById('mcQuery').value.trim() ? 'ที่ค้นพบ' : 'ทั้งห้อง');
+    }
     function renderMyClass() {
       if (ROLE !== 'teacher') return;
-      const box = document.getElementById('mcList'), q = document.getElementById('mcQuery').value.trim().toLowerCase();
+      const box = document.getElementById('mcList');
       const photo = MYCLASS.filter(function (s) { return s.fileId; }).length, conf = MYCLASS.filter(function (s) { return s.confirmedAt; }).length;
-      document.getElementById('mcStats').innerHTML = 'ทั้งหมด <b>' + MYCLASS.length + '</b> คน · มีรูป <b>' + photo + '</b> · ยังไม่มีรูป <b>' + (MYCLASS.length - photo) + '</b> · ยืนยันแล้ว <b>' + conf + '</b><br>แตะรายชื่อเพื่อแก้ไขข้อมูลและใส่รูป';
-      const list = MYCLASS.filter(function (s) { return !q || [s.realId, s.tempId, s.phone, fullNameOf_(s.customFields)].join(' ').toLowerCase().indexOf(q) !== -1; });
+      document.getElementById('mcStats').innerHTML = 'ทั้งหมด <b>' + MYCLASS.length + '</b> คน · มีรูป <b>' + photo + '</b> · ยังไม่มีรูป <b>' + (MYCLASS.length - photo) + '</b> · ยืนยันแล้ว <b>' + conf + '</b><br>แตะชื่อเพื่อดูข้อมูล · ติ๊กหน้าชื่อเพื่อพิมพ์หรือดาวน์โหลด';
+      const list = mcVisible_();
+      mcSyncSel_();
       if (!list.length) { box.innerHTML = '<div class="empty">' + (MYCLASS.length ? 'ไม่พบรายการ' : 'ยังไม่มีนักเรียนในห้องนี้') + '</div>'; fitBoxes_(); return; }
       box.innerHTML = '<table class="lst">' + list.map(function (s) {
-        return '<tr data-id="' + s.id + '" style="cursor:pointer;" onclick="openMyClassStudent(\'' + escapeJs(s.id) + '\')">' +
-          '<td style="width:38px;">' + (s.photoUrl ? '<img class="thumb" src="' + s.photoUrl + '">' : '-') + '</td>' +
-          '<td><div class="one-line">' + codesCompact(s) + '</div><div class="one-line" style="color:var(--muted);">' + statusBadge(s) + (s.confirmedAt ? ' <span class="badge status-published">✓ ยืนยันแล้ว</span>' : '') + '</div></td>' +
-          '<td style="width:44px;text-align:right;">' + (s.fileId ? '<button class="btn small secondary" type="button" title="ดาวน์โหลดรูป" aria-label="ดาวน์โหลดรูป" onclick="event.stopPropagation();downloadOnePhoto(\'' + escapeJs(s.id) + '\', this)">⬇️</button>' : '') + '</td></tr>';
+        const q = '\'' + escapeJs(s.id) + '\'';
+        return '<tr data-id="' + s.id + '">' +
+          '<td class="mc-ck"><label><input type="checkbox" aria-label="เลือก ' + escapeHtml(fullNameOf_(s.customFields) || s.activeCode) + '"' + (MCSEL[s.id] ? ' checked' : '') + ' onchange="mcTick_(' + q + ', this.checked)"></label></td>' +
+          '<td style="width:38px;cursor:pointer;" onclick="openMyClassStudent(' + q + ')">' + (s.photoUrl ? '<img class="thumb" src="' + s.photoUrl + '">' : '-') + '</td>' +
+          '<td style="cursor:pointer;" class="mc-name" onclick="openMyClassStudent(' + q + ')"><div class="one-line">' + codesCompact(s) + '</div><div class="one-line" style="color:var(--muted);">' + statusBadge(s) + (s.confirmedAt ? ' <span class="badge status-published">✓ ยืนยันแล้ว</span>' : '') + '</div></td></tr>';
       }).join('') + '</table>';
       fitBoxes_();
     }
+    function mcTick_(id, on) { if (on) MCSEL[id] = true; else delete MCSEL[id]; mcSyncSel_(); }
+    document.getElementById('mcAll').addEventListener('change', function () { const on = this.checked; mcVisible_().forEach(function (s) { if (on) MCSEL[s.id] = true; else delete MCSEL[s.id]; }); renderMyClass(); });
     document.getElementById('mcQuery').addEventListener('input', renderMyClass);
-    function openMyClassStudent(id) { const s = MYCLASS.filter(function (x) { return x.id === id; })[0]; if (s) openEditWithData(s); }
+
+    // ---- ดูข้อมูลนักเรียน (อ่านอย่างเดียว) ----
+    let svStudent = null;
+    /** รายการข้อมูลทุกช่องของนักเรียน: [{sec} | {label, value}] ใช้ทั้งบนจอและบนกระดาษ */
+    function studentRows_(s) {
+      const out = [{ label: 'รหัสนักเรียนจริง', value: s.realId || '-' }, { label: 'รหัสชั่วคราว', value: s.tempId }, { label: 'ชั้น / ห้อง', value: s.grade + ' / ' + s.room }, { label: 'เบอร์โทรนักเรียน', value: s.phone || '-' }];
+      let sec = '';
+      formFields.filter(fieldIsInline).forEach(function (f) {
+        if ((f.section || '') !== sec) { sec = f.section || ''; if (sec) out.push({ sec: sec }); }
+        out.push({ label: f.label, value: String((s.customFields || {})[f.id] || '-') });
+      });
+      return out;
+    }
+    function openMyClassStudent(id) {
+      const s = MYCLASS.filter(function (x) { return x.id === id; })[0]; if (!s) return;
+      closeFloat_(); svStudent = s;
+      document.getElementById('svBody').innerHTML = (s.fileId ? '<img class="sv-photo" alt="รูปนักเรียน" src="' + thumb_(s.fileId, 1000) + '">' : '<div class="sv-photo" style="height:120px;display:flex;align-items:center;justify-content:center;color:#475569;">ยังไม่มีรูป</div>') +
+        '<h2 style="margin:12px 0 4px;text-align:center;">' + escapeHtml(fullNameOf_(s.customFields) || s.activeCode) + '</h2><div style="text-align:center;">' + statusBadge(s) + (s.confirmedAt ? ' <span class="badge status-published">✓ ยืนยันแล้ว</span>' : '') + '</div>' +
+        '<table class="sv-tb">' + studentRows_(s).map(function (r) { return r.sec ? '<tr><td class="sec" colspan="2">' + escapeHtml(r.sec) + '</td></tr>' : '<tr><td>' + escapeHtml(r.label) + '</td><td>' + escapeHtml(r.value) + '</td></tr>'; }).join('') + '</table>';
+      document.getElementById('svMsg').innerHTML = ''; document.getElementById('svPhotoWrap').style.display = s.fileId ? '' : 'none';
+      const m = document.getElementById('svModal'); m.classList.add('active'); m.querySelector('.modal-box').scrollTop = 0;
+    }
+    function closeSv_() { document.getElementById('svModal').classList.remove('active'); svStudent = null; }
+    document.getElementById('btnCloseSv').addEventListener('click', closeSv_);
+    document.getElementById('btnSvEdit').addEventListener('click', function () { const s = svStudent; closeSv_(); if (s) openEditWithData(s); });
+    document.getElementById('btnSvPhoto').addEventListener('click', function () { if (svStudent) downloadOnePhoto(svStudent.id, this, 'svMsg'); });
+    document.getElementById('btnSvPrint').addEventListener('click', function () { if (svStudent) runExport_(this, 'svMsg', [svStudent], { mode: 'person', title: 'ข้อมูลนักเรียน', blanks: [] }, 'print'); });
+    document.getElementById('btnSvPdf').addEventListener('click', function () { if (svStudent) runExport_(this, 'svMsg', [svStudent], { mode: 'person', title: 'ข้อมูลนักเรียน', blanks: [] }, 'pdf'); });
+
+    // ---- หน้าต่างตั้งค่าการพิมพ์ ----
+    let EXPREF = null;
+    function exPref_() {
+      if (!EXPREF) { try { EXPREF = JSON.parse(store_('sps_export') || 'null'); } catch (e) { EXPREF = null; } }
+      if (!EXPREF || !Array.isArray(EXPREF.cols) || !Array.isArray(EXPREF.blanks)) EXPREF = { cols: ['no', 'real', 'name'], blanks: [], mode: 'table' };
+      return EXPREF;
+    }
+    function exSave_() { store_('sps_export', JSON.stringify(EXPREF)); }
+    function exColumns_() {
+      return [{ k: 'no', t: 'ลำดับ', w: 66, c: 1 }, { k: 'photo', t: 'รูป', w: 88, c: 1 }, { k: 'real', t: 'รหัสจริง', w: 110, c: 1 }, { k: 'temp', t: 'รหัสชั่วคราว', w: 120, c: 1 }, { k: 'name', t: 'ชื่อ-นามสกุล', w: 270 }, { k: 'phone', t: 'เบอร์โทรนักเรียน', w: 130, c: 1 }, { k: 'class', t: 'ชั้น/ห้อง', w: 90, c: 1 }]
+        .concat(formFields.filter(function (f) { return fieldIsInline(f) && !f.isName; }).map(function (f) { return { k: 'f:' + f.id, t: f.label, w: f.type === 'phone' ? 130 : 150, f: f.id, c: f.type === 'phone' }; }));
+    }
+    function exValue_(s, c, n) { return c.f ? String((s.customFields || {})[c.f] || '') : { no: String(n), real: s.realId, temp: s.tempId, name: fullNameOf_(s.customFields), phone: s.phone, class: s.grade + '/' + s.room }[c.k] || ''; }
+    function exRender_() {
+      const p = exPref_(), person = p.mode === 'person';
+      document.querySelectorAll('input[name="exMode"]').forEach(function (r) { r.checked = r.value === p.mode; });
+      document.getElementById('exColsWrap').style.display = person ? 'none' : '';
+      document.getElementById('exBlankLabel').textContent = person ? 'เพิ่มช่องว่างท้ายข้อมูล (ไว้เขียนเอง)' : 'เพิ่มคอลัมน์เอง (ช่องว่างไว้เขียน)';
+      const box = document.getElementById('exCols'); box.innerHTML = '';
+      exColumns_().forEach(function (c) {
+        const l = document.createElement('label'); l.innerHTML = '<input type="checkbox"> <span></span>'; l.querySelector('span').textContent = c.t;
+        const i = l.querySelector('input'); i.checked = p.cols.indexOf(c.k) !== -1; i.dataset.k = c.k;
+        i.addEventListener('change', function () { p.cols = p.cols.filter(function (k) { return k !== c.k; }); if (i.checked) p.cols.push(c.k); exSave_(); });
+        box.appendChild(l);
+      });
+      const bl = document.getElementById('exBlanks'); bl.innerHTML = '';
+      p.blanks.forEach(function (b, k) {
+        const x = document.createElement('span'); x.className = 'ex-chip'; x.innerHTML = '<span></span><button type="button" aria-label="ลบคอลัมน์">✕</button>'; x.firstChild.textContent = b;
+        x.querySelector('button').addEventListener('click', function () { p.blanks.splice(k, 1); exSave_(); exRender_(); });
+        bl.appendChild(x);
+      });
+    }
+    document.querySelectorAll('input[name="exMode"]').forEach(function (r) { r.addEventListener('change', function () { exPref_().mode = r.value; exSave_(); exRender_(); }); });
+    function exAddBlank_() { const i = document.getElementById('exBlank'), v = i.value.trim(), p = exPref_(); if (!v) return; if (p.blanks.length >= 15) { showMsg('exMsg', 'เพิ่มได้ไม่เกิน 15 คอลัมน์', 'error'); return; } p.blanks.push(v); i.value = ''; exSave_(); exRender_(); i.focus(); }
+    document.getElementById('btnExAdd').addEventListener('click', exAddBlank_);
+    document.getElementById('exBlank').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); exAddBlank_(); } });
+    document.getElementById('btnMcExport').addEventListener('click', function () {
+      const n = mcSelected_().length;
+      if (!n) { showMsg('mcMsg', 'ติ๊กหน้าชื่อนักเรียน หรือติ๊ก "ทั้งห้อง" ก่อน', 'error'); return; }
+      closeFloat_();
+      document.getElementById('exCount').textContent = 'นักเรียนที่เลือก ' + n + ' คน';
+      document.getElementById('exTitle').value = 'รายชื่อนักเรียน' + (MY_SCOPE ? ' ' + MY_SCOPE.grade + ' ห้อง ' + MY_SCOPE.room : '');
+      document.getElementById('exMsg').innerHTML = ''; exRender_();
+      document.getElementById('exModal').classList.add('active');
+    });
+    document.getElementById('btnCloseEx').addEventListener('click', function () { document.getElementById('exModal').classList.remove('active'); });
+    function exGo_(btn, how) {
+      if (document.getElementById('exBlank').value.trim()) exAddBlank_();      // พิมพ์ชื่อคอลัมน์ค้างไว้ยังไม่กดเพิ่ม
+      const p = exPref_();
+      if (p.mode === 'table' && !p.cols.length && !p.blanks.length) { showMsg('exMsg', 'เลือกอย่างน้อย 1 คอลัมน์', 'error'); return; }
+      runExport_(btn, 'exMsg', mcSelected_(), { mode: p.mode, title: document.getElementById('exTitle').value.trim(), cols: exColumns_().filter(function (c) { return p.cols.indexOf(c.k) !== -1; }), blanks: p.blanks.slice() }, how);
+    }
+    document.getElementById('btnExPrint').addEventListener('click', function () { exGo_(this, 'print'); });
+    document.getElementById('btnExPdf').addEventListener('click', function () { exGo_(this, 'pdf'); });
+
+    // ---- วาดหน้ากระดาษ A4 (ใช้ตัวอักษรไทยของเครื่องจริง สระไม่ลอย) → พิมพ์ หรือรวมเป็นไฟล์ PDF ----
+    const PG = { s: 1.3, m: 56 };   // หน่วยออกแบบ 150 จุด/นิ้ว (A4 = 1240x1754) คูณความละเอียด
+    function newPage_(land) {
+      const W = land ? 1754 : 1240, H = land ? 1240 : 1754, c = document.createElement('canvas');
+      c.width = Math.round(W * PG.s); c.height = Math.round(H * PG.s);
+      const g = c.getContext('2d'); g.scale(PG.s, PG.s); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = '#000'; g.strokeStyle = '#333'; g.lineWidth = 1.2; g.textBaseline = 'middle';
+      return { c: c, g: g, W: W, H: H };
+    }
+    function font_(g, px, bold) { g.font = (bold ? '700 ' : '400 ') + px + 'px Sarabun, "Noto Sans Thai", "Leelawadee UI", Thonburi, Tahoma, sans-serif'; }
+    const SEG = (window.Intl && Intl.Segmenter) ? new Intl.Segmenter('th', { granularity: 'word' }) : null, GRA = (window.Intl && Intl.Segmenter) ? new Intl.Segmenter('th', { granularity: 'grapheme' }) : null;
+    function seg_(S, t) { return S ? Array.from(S.segment(t), function (x) { return x.segment; }) : (t.match(/[^\u0E31\u0E34-\u0E3A\u0E47-\u0E4E][\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]*/g) || [t]); }
+    /** ตัดบรรทัดตามคำไทย คำยาวเกินช่องตัดตามพยางค์ที่ไม่แยกสระ */
+    function wrap_(g, text, w) {
+      const lines = []; let cur = '';
+      String(text).split('\n').forEach(function (para) {
+        seg_(SEG, para).forEach(function (word) {
+          if (g.measureText(cur + word).width <= w) { cur += word; return; }
+          if (cur.trim()) lines.push(cur.trim()); cur = '';
+          if (g.measureText(word).width <= w) { cur = word.replace(/^\s+/, ''); return; }
+          seg_(GRA, word).forEach(function (ch) { if (cur && g.measureText(cur + ch).width > w) { lines.push(cur); cur = ''; } cur += ch; });
+        });
+        if (cur.trim()) lines.push(cur.trim()); cur = '';
+      });
+      return lines.length ? lines : [''];
+    }
+    /** ใส่ข้อความให้พอดีช่อง: ลดขนาดตัวอักษร/ขึ้นบรรทัดจนพอดี ไม่ล้นเส้นตาราง */
+    function cell_(g, text, x, y, w, h, px, o) {
+      o = o || {}; let ls, size = px;
+      for (; ; size -= 1) { font_(g, size, o.bold); ls = wrap_(g, text, w - 12); if (size <= 9 || (ls.length * size * 1.35 <= h - 4 && (size <= 12 || seg_(SEG, String(text)).every(function (t) { return g.measureText(t).width <= w - 12; })))) break; }   // ย่อก่อนตัดกลางคำ
+      const max = Math.max(1, Math.floor((h - 2) / (size * 1.35)));
+      if (ls.length > max) { ls = ls.slice(0, max); ls[max - 1] = seg_(GRA, ls[max - 1]).slice(0, -1).join('') + '…'; }
+      g.textAlign = o.center ? 'center' : 'left';
+      ls.forEach(function (l, i) { g.fillText(l, o.center ? x + w / 2 : x + 6, y + h / 2 + (i - (ls.length - 1) / 2) * size * 1.35); });
+    }
+    function drawImg_(g, img, x, y, w, h, cover) {
+      const k = (cover ? Math.max : Math.min)(w / img.naturalWidth, h / img.naturalHeight), iw = img.naturalWidth * k, ih = img.naturalHeight * k;
+      g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); g.restore();
+    }
+    function loadImg_(src) { return new Promise(function (res) { if (!src) { res(null); return; } const i = new Image(); i.onload = function () { res(i); }; i.onerror = function () { res(null); }; i.src = src; }); }
+    function fullPhoto_(s) { return s.fileId ? callApi('getStudentPhotoFile', [TOKEN, s.id]).then(function (r) { return loadImg_('data:' + (/^image\//.test(r.mime) ? r.mime : 'image/jpeg') + ';base64,' + r.base64); }).catch(function () { return null; }) : Promise.resolve(null); }
+    function foot_(pg, no, total) { font_(pg.g, 15); pg.g.fillStyle = '#555'; pg.g.textAlign = 'left'; pg.g.fillText('พิมพ์เมื่อ ' + new Date().toLocaleDateString('th-TH', { dateStyle: 'long' }), PG.m, pg.H - 32); pg.g.textAlign = 'right'; pg.g.fillText('หน้า ' + no + ' / ' + total, pg.W - PG.m, pg.H - 32); pg.g.fillStyle = '#000'; }
+
+    /** ตารางรายชื่อ: คอลัมน์ข้อมูล + คอลัมน์ว่างที่ครูตั้งเอง — คอลัมน์เยอะเปลี่ยนเป็นแนวนอนให้เอง */
+    async function drawTable_(list, o, emit, step) {
+      const mg = document.createElement('canvas').getContext('2d'); font_(mg, 18);
+      // ช่องชื่อกว้างตามชื่อที่ยาวที่สุดในรายการ (มีเพดาน) ตัวหนังสือจึงไม่ถูกย่อจนเล็ก
+      const nameW = Math.min(430, Math.max.apply(null, list.map(function (s) { return mg.measureText(fullNameOf_(s.customFields)).width + 20; }).concat(200)));
+      const cols = o.cols.map(function (c) { return Object.assign({}, c, c.k === 'name' ? { w: nameW } : {}); }), fixed = cols.reduce(function (a, c) { return a + c.w; }, 0), nb = o.blanks.length;
+      const land = fixed + nb * 110 > 1240 - PG.m * 2, W = (land ? 1754 : 1240) - PG.m * 2;
+      let bw = nb ? Math.max(90, (W - fixed) / nb) : 0;
+      const all = cols.concat(o.blanks.map(function (b) { return { t: b, w: bw, blank: 1 }; })), sum = all.reduce(function (a, c) { return a + c.w; }, 0);
+      const grow = nb && sum <= W ? 1 : W / sum; all.forEach(function (c) { c.w *= grow; });
+      const hasPhoto = cols.some(function (c) { return c.k === 'photo'; }), rh = hasPhoto ? 104 : 42, hh = 58, imgs = {};
+      if (hasPhoto) {
+        const need = list.filter(function (s) { return s.fileId; });
+        for (let i = 0; i < need.length; i += 10) {
+          step('กำลังโหลดรูป ' + i + '/' + need.length);
+          const part = need.slice(i, i + 10), r = await callApi('getStudentThumbs', [TOKEN, part.map(function (s) { return s.id; })]);
+          await Promise.all(part.map(async function (s) { imgs[s.id] = await loadImg_(r[s.id]) || await fullPhoto_(s); }));
+        }
+      }
+      const top0 = PG.m + 74, H = land ? 1240 : 1754, per = Math.floor((H - top0 - hh - 60) / rh), total = Math.ceil(list.length / per);
+      for (let p = 0; p < total; p++) {
+        step('กำลังสร้างหน้า ' + (p + 1) + '/' + total);
+        const pg = newPage_(land), g = pg.g;
+        cell_(g, o.title, PG.m, PG.m - 8, W, 40, 27, { bold: 1, center: 1 });
+        cell_(g, (ROLE === 'teacher' && TPROFILE ? 'ครูที่ปรึกษา ' + TPROFILE.name + '   ' : '') + 'จำนวน ' + list.length + ' คน', PG.m, PG.m + 32, W, 30, 18, { center: 1 });
+        let x = PG.m; const y = top0;
+        all.forEach(function (c) { g.fillStyle = '#e8f5ec'; g.fillRect(x, y, c.w, hh); g.fillStyle = '#000'; g.strokeRect(x, y, c.w, hh); cell_(g, c.t, x, y, c.w, hh, 18, { bold: 1, center: 1 }); x += c.w; });
+        list.slice(p * per, (p + 1) * per).forEach(function (s, i) {
+          const ry = y + hh + i * rh; x = PG.m;
+          all.forEach(function (c) {
+            g.strokeRect(x, ry, c.w, rh);
+            if (c.k === 'photo') { if (imgs[s.id]) drawImg_(g, imgs[s.id], x + 4, ry + 4, c.w - 8, rh - 8, false); }
+            else if (!c.blank) cell_(g, exValue_(s, c, p * per + i + 1), x, ry, c.w, rh, 18, { center: c.c });
+            x += c.w;
+          });
+        });
+        foot_(pg, p + 1, total);
+        await emit(pg);
+      }
+    }
+    /** ข้อมูลรายคน: รูปใหญ่อยู่บนสุด ตามด้วยตารางข้อมูล + ช่องว่างที่ครูตั้งเอง */
+    async function drawPerson_(list, o, emit, step) {
+      for (let n = 0; n < list.length; n++) {
+        const s = list[n]; step('กำลังสร้าง ' + (n + 1) + '/' + list.length);
+        const img = await fullPhoto_(s), rows = studentRows_(s).concat(o.blanks.map(function (b) { return { label: b, value: '', blank: 1 }; })), pages = [];
+        let pg = newPage_(false), g = pg.g, y; pages.push(pg); const W = pg.W - PG.m * 2, lw = 330;
+        cell_(g, o.title, PG.m, PG.m - 8, W, 40, 27, { bold: 1, center: 1 });
+        const ph = 600, pw = 450, px = (pg.W - pw) / 2; g.strokeRect(px, 104, pw, ph);
+        if (img) drawImg_(g, img, px + 3, 107, pw - 6, ph - 6, false); else { g.fillStyle = '#777'; cell_(g, 'ยังไม่มีรูป', px, 104, pw, ph, 24, { center: 1 }); g.fillStyle = '#000'; }
+        cell_(g, fullNameOf_(s.customFields) || s.activeCode, PG.m, 712, W, 52, 32, { bold: 1, center: 1 }); y = 776;
+        rows.forEach(function (r) {
+          font_(g, 20); let rh = r.sec ? 38 : (r.blank ? 60 : Math.max(38, wrap_(g, r.value, W - lw - 12).length * 27 + 10)); rh = Math.min(rh, 900);
+          if (y + rh > pg.H - 62) { pg = newPage_(false); g = pg.g; pages.push(pg); y = PG.m; }
+          if (r.sec) { g.fillStyle = '#e8f5ec'; g.fillRect(PG.m, y, W, rh); g.fillStyle = '#000'; g.strokeRect(PG.m, y, W, rh); cell_(g, r.sec, PG.m, y, W, rh, 20, { bold: 1 }); }
+          else { g.strokeRect(PG.m, y, lw, rh); g.strokeRect(PG.m + lw, y, W - lw, rh); cell_(g, r.label, PG.m, y, lw, rh, 20, { bold: 1 }); cell_(g, r.value, PG.m + lw, y, W - lw, rh, 20); }
+          y += rh;
+        });
+        for (let i = 0; i < pages.length; i++) { foot_(pages[i], i + 1, pages.length); await emit(pages[i]); }
+      }
+    }
+    /** รวมหน้า (รูป JPEG) เป็นไฟล์ PDF ขนาด A4 */
+    function makePdf_(pages) {
+      const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+      const put = function (x) { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; }, obj = function (n) { offs[n] = len; put(n + ' 0 obj\n'); };
+      put('%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n');
+      obj(1); put('<</Type/Catalog/Pages 2 0 R>>\nendobj\n');
+      obj(2); put('<</Type/Pages/Count ' + pages.length + '/Kids[' + pages.map(function (_, i) { return (3 + i * 3) + ' 0 R'; }).join(' ') + ']>>\nendobj\n');
+      pages.forEach(function (p, i) {
+        const n = 3 + i * 3, w = p.w > p.h ? 841.89 : 595.28, h2 = p.w > p.h ? 595.28 : 841.89, st = 'q ' + w + ' 0 0 ' + h2 + ' 0 0 cm /I Do Q';
+        obj(n); put('<</Type/Page/Parent 2 0 R/MediaBox[0 0 ' + w + ' ' + h2 + ']/Resources<</XObject<</I ' + (n + 2) + ' 0 R>>>>/Contents ' + (n + 1) + ' 0 R>>\nendobj\n');
+        obj(n + 1); put('<</Length ' + st.length + '>>\nstream\n' + st + '\nendstream\nendobj\n');
+        obj(n + 2); put('<</Type/XObject/Subtype/Image/Width ' + p.w + '/Height ' + p.h + '/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ' + p.data.length + '>>\nstream\n'); put(p.data); put('\nendstream\nendobj\n');
+      });
+      const x = len; put('xref\n0 ' + offs.length + '\n0000000000 65535 f \n' + offs.slice(1).map(function (o) { return ('000000000' + o).slice(-10) + ' 00000 n \n'; }).join('') + 'trailer\n<</Size ' + offs.length + '/Root 1 0 R>>\nstartxref\n' + x + '\n%%EOF');
+      return new Blob(parts, { type: 'application/pdf' });
+    }
+    let exBusy = false, printUrls = [];
+    async function runExport_(btn, msgId, list, o, how) {
+      if (exBusy || !list.length) return;
+      exBusy = true; const label = btn.textContent, box = document.getElementById(msgId), step = function (t) { box.innerHTML = '<div class="msg">' + escapeHtml(t) + '</div>'; };
+      btn.disabled = true; step('กำลังเตรียม...');
+      try {
+        if (document.fonts && document.fonts.load) await Promise.race([Promise.all([document.fonts.load('400 20px Sarabun', 'กขค'), document.fonts.load('700 20px Sarabun', 'กขค')]), new Promise(function (r) { setTimeout(r, 4000); })]).catch(function () {});
+        const pages = [];
+        await (o.mode === 'person' ? drawPerson_ : drawTable_)(list, o, async function (pg) {
+          const b = await new Promise(function (r) { pg.c.toBlob(r, 'image/jpeg', 0.9); }); if (!b) throw new Error('สร้างหน้ากระดาษไม่สำเร็จ ลองเลือกจำนวนน้อยลง');
+          pages.push({ w: pg.c.width, h: pg.c.height, blob: b }); pg.c.width = pg.c.height = 1;   // คืนหน่วยความจำทันที
+        }, step);
+        if (how === 'pdf') {
+          for (const p of pages) p.data = new Uint8Array(await p.blob.arrayBuffer());
+          const s = list[0], base = list.length === 1 && o.mode === 'person' ? s.activeCode + ' ' + formFields.filter(function (f) { return f.isName && f.label.indexOf('คำนำหน้า') === -1; }).map(function (f) { return (s.customFields || {})[f.id] || ''; }).join(' ') : (o.title || 'รายชื่อนักเรียน');
+          saveBlob_(makePdf_(pages), base.replace(/[\\/:*?"<>|]/g, '-').trim() + '.pdf');
+          box.innerHTML = '<div class="msg success">ดาวน์โหลด PDF แล้ว ' + pages.length + ' หน้า</div>';
+        } else { await printPages_(pages); box.innerHTML = ''; }
+      } catch (e) { if (!handleAuthError(e)) fpMsg_(msgId, 'ไม่สำเร็จ: ' + e.message); }
+      btn.disabled = false; btn.textContent = label; exBusy = false;
+    }
+    async function printPages_(pages) {
+      let root = document.getElementById('printRoot'); if (root) root.remove();
+      printUrls.forEach(function (u) { URL.revokeObjectURL(u); }); printUrls = [];
+      root = document.createElement('div'); root.id = 'printRoot';
+      const st = document.createElement('style'); st.textContent = '@page { size: A4 ' + (pages[0].w > pages[0].h ? 'landscape' : 'portrait') + '; margin: 0; }'; root.appendChild(st);
+      for (const p of pages) { const i = new Image(), u = URL.createObjectURL(p.blob); printUrls.push(u); i.src = u; root.appendChild(i); if (i.decode) await i.decode().catch(function () {}); }
+      document.body.appendChild(root); document.body.classList.add('printing-pages');
+      window.addEventListener('afterprint', function () { document.body.classList.remove('printing-pages'); }, { once: true });
+      window.print();
+    }
 
     function saveBlob_(blob, filename) {
       const url = URL.createObjectURL(blob), a = document.createElement('a');
@@ -3101,10 +3465,10 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
     }
     function b64Bytes_(b64) { const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
-    function downloadOnePhoto(id, btn) {
+    function downloadOnePhoto(id, btn, msgId) {
       btn.disabled = true;
       callApi('getStudentPhotoFile', [TOKEN, id]).then(function (r) { saveBlob_(new Blob([b64Bytes_(r.base64)], { type: r.mime }), r.filename); })
-        .catch(function (e) { if (!handleAuthError(e)) showMsg('mcMsg', e.message, 'error'); })
+        .catch(function (e) { if (!handleAuthError(e)) showMsg(msgId || 'mcMsg', e.message, 'error'); })
         .then(function () { btn.disabled = false; });
     }
     /** รวมหลายไฟล์เป็น ZIP ในเครื่อง (รูปไม่บีบอัดซ้ำ ชื่อไฟล์ภาษาไทยได้) — ไม่ติดขีดจำกัดขนาดไฟล์ของเซิร์ฟเวอร์ */
@@ -3129,8 +3493,10 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       return new Blob(parts.concat(central, [new Uint8Array(e.buffer)]), { type: 'application/zip' });
     }
     document.getElementById('btnMcZip').addEventListener('click', async function () {
-      const btn = this, list = MYCLASS.filter(function (s) { return s.fileId; }), label = btn.textContent;
-      if (!list.length) { showMsg('mcMsg', 'ยังไม่มีรูปนักเรียนให้ดาวน์โหลด', 'error'); return; }
+      const btn = this, sel = mcSelected_(), list = sel.filter(function (s) { return s.fileId; }), label = btn.textContent;
+      if (!sel.length) { showMsg('mcMsg', 'ติ๊กหน้าชื่อนักเรียน หรือติ๊ก "ทั้งห้อง" ก่อน', 'error'); return; }
+      if (!list.length) { showMsg('mcMsg', 'นักเรียนที่เลือกยังไม่มีรูป', 'error'); return; }
+      if (list.length === 1) { downloadOnePhoto(list[0].id, btn); return; }
       btn.disabled = true; let done = 0; const files = [], fails = [], names = {};
       const show = function () { btn.textContent = done + '/' + list.length; }; show();
       await Promise.all(list.map(function (s) {
@@ -3140,7 +3506,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         }).catch(function (e) { fails.push(s.activeCode + ' (' + e.message + ')'); }).then(function () { done++; show(); });
       }));
       if (files.length) { files.sort(function (a, b) { return a.name < b.name ? -1 : 1; }); saveBlob_(makeZip_(files), 'รูปนักเรียน' + (MY_SCOPE ? ' ' + MY_SCOPE.grade + ' ห้อง ' + MY_SCOPE.room : '') + '.zip'); }
-      showMsg('mcMsg', 'ดาวน์โหลดแล้ว ' + files.length + ' รูป' + (fails.length ? ' / ไม่สำเร็จ ' + fails.length + ': ' + fails.join(', ') : ''), fails.length ? 'error' : 'success');
+      showMsg('mcMsg', 'ดาวน์โหลดแล้ว ' + files.length + ' รูป' + (sel.length > list.length ? ' (อีก ' + (sel.length - list.length) + ' คนยังไม่มีรูป)' : '') + (fails.length ? ' / ไม่สำเร็จ ' + fails.length + ': ' + fails.join(', ') : ''), fails.length ? 'error' : 'success');
       btn.disabled = false; btn.textContent = label;
     });
 
@@ -3588,6 +3954,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       google.script.run
         .withSuccessHandler(function () {
           btnEl.disabled = false; btnEl.textContent = 'บันทึก';
+          MYCLASS = MYCLASS.map(function (s) { return s.id === id ? Object.assign({}, s, { realId: val, activeCode: val || s.tempId }) : s; });
           finalizeConfirmSaved_();                       // คนก่อนหน้าหายไปอย่างนุ่มนวล
           const el = btnEl.closest('.cfi');
           input.classList.toggle('confirmed-input', !!val);
